@@ -1,12 +1,15 @@
 <!-- app/pages/index.vue
      The start screen. index.vue is a special file name in Nuxt: it becomes the home route "/".
      The user taps anywhere on the screen to go to the PIN screen (/pin).
-     The background colors #E8F3F9 and #C7E0F5 are only used on the start and PIN screens,
-     so they are written here instead of being added to the shared colors in main.css. -->
+     The bubbles behind it are drawn by BubbleBackground in the layout, so they can flow into the PIN screen.
+     The pale blue #C7E0F5 in the gear holes is only used on the start and PIN screens,
+     so it is written here instead of being added to the shared colors in main.css. -->
 <script lang="ts">
 // definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
-// This screen draws its own background, so the shared PageBackground of the default layout is turned off.
-definePageMeta({ pageBackground: false, topBar: false });
+// - topBar: false: this screen comes before the user is logged in, so it has no top bar
+// - bubbleBackground: "start": the bubbles of the layout (BubbleBackground) get the look of the start screen.
+//   The animation to the PIN screen is chosen in app/middleware/page-transitions.global.ts
+definePageMeta({ topBar: false, bubbleBackground: "start" });
 
 export default defineComponent({
   // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
@@ -17,98 +20,12 @@ export default defineComponent({
 </script>
 
 <template>
-  <div class="start-screen relative isolate flex min-h-screen flex-col items-center pt-35 pb-8">
-    <!-- relative + isolate on this div: the background and the tap area are positioned inside it.
+  <div class="start-screen relative flex [--zoom-origin-y:260px] min-h-screen flex-col items-center pt-35 pb-8">
+    <!-- relative on this div: the tap area is positioned inside it.
+         [--zoom-origin-y:260px]: when the user taps, the page zooms in from the middle of the gears and "Gear"
+         (260px from the top), so the logo stays in place while it grows (see "zoom-fade" in main.css)
          pt-35 (140px) places the gears, "Gear" and the tagline as one group in the middle of the big blue shape.
          Only this padding moves the group, so the spacing inside the group stays the same -->
-    <!-- Background shapes from Figma. -inset-x-6 stretches them over the 24px side margins of the layout,
-         -z-10 puts them behind the content. aria-hidden: they are decoration only -->
-    <div class="pointer-events-none absolute inset-y-0 -inset-x-6 -z-10 overflow-hidden" aria-hidden="true">
-      <!-- The Figma drawing is 402 x 874. Screens can be taller than that (a laptop or a big phone), so it is cut into
-           two pictures instead of one: otherwise the shapes would stop in a straight line at 874px.
-           left-1/2 + -translate-x-1/2 keep both pictures centered, so on narrower phones
-           the shapes stay around the gears instead of shifting to the right.
-
-           1. Bottom right shapes (y 600 to 874 of the Figma frame).
-              top-[max(600px,calc(100%-274px))]: the picture starts at 600px, where it is in Figma.
-              On a screen taller than 874px, 100% - 274px is bigger than 600px, so the picture moves down and
-              sticks to the bottom of the screen. The shapes go on below the screen, so there is never a hard edge -->
-      <svg
-        class="absolute top-[max(600px,calc(100%-274px))] left-1/2 -translate-x-1/2"
-        width="402"
-        height="274"
-        viewBox="0 600 402 274"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <g class="bubble bubble-3">
-          <path
-            filter="url(#start-background-blur)"
-            d="M474 777C474 862.052 405.281 931 320.512 931C235.742 931 144 903.552 144 818.5C144 733.448 235.742 623 320.512 623C405.281 623 474 691.948 474 777Z"
-            fill="#E8F3F9"
-          />
-        </g>
-        <g class="bubble bubble-4">
-          <path
-            filter="url(#start-background-blur)"
-            d="M452 770C452 840.692 393.143 898 320.539 898C247.935 898 174 876.003 174 805.31C174 734.618 247.935 642 320.539 642C393.143 642 452 699.308 452 770Z"
-            fill="#C7E0F5"
-          />
-        </g>
-      </svg>
-
-      <!-- 2. The shapes around the gears and on the left (y 0 to 700 of the Figma frame). They stay at the top,
-              in the same place as in Figma, because the gears and the text are placed from the top too -->
-      <svg
-        class="absolute top-0 left-1/2 -translate-x-1/2"
-        width="402"
-        height="700"
-        viewBox="0 0 402 700"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <!-- A small blur (2.5px) gives the shapes their soft edges, as in Figma.
-               The bottom right picture above uses this blur too: an id works for the whole page -->
-          <filter id="start-background-blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2.5" />
-          </filter>
-        </defs>
-        <!-- Every shape has its own <g> with its own drift class, so each one moves on its own
-             (see the <style> block at the bottom). The blur stays on the shape itself -->
-        <!-- Behind the gears -->
-        <g class="bubble bubble-1">
-          <path
-            filter="url(#start-background-blur)"
-            d="M394 262C394 375.218 310.496 467 207.488 467C104.481 467 -7 430.462 -7 317.244C-7 204.025 104.481 57 207.488 57C310.496 57 394 148.782 394 262Z"
-            fill="#E8F3F9"
-          />
-        </g>
-        <g class="bubble bubble-2">
-          <path
-            filter="url(#start-background-blur)"
-            d="M360 264C360 363.411 292.463 444 209.151 444C125.839 444 41 413.066 41 313.655C41 214.244 125.839 84 209.151 84C292.463 84 360 164.589 360 264Z"
-            fill="#C7E0F5"
-          />
-        </g>
-        <!-- Left -->
-        <g class="bubble bubble-5">
-          <path
-            filter="url(#start-background-blur)"
-            d="M144 554.5C144 615.527 91.1071 665 25.8605 665C-39.3862 665 -110 645.305 -110 584.278C-110 523.25 -39.3862 444 25.8605 444C91.1071 444 144 493.473 144 554.5Z"
-            fill="#E8F3F9"
-          />
-        </g>
-        <g class="bubble bubble-6">
-          <path
-            filter="url(#start-background-blur)"
-            d="M129 565.231C129 612.239 89.5091 648 33.6806 648C-22.1479 648 -79 633.373 -79 586.365C-79 539.358 -47.9376 458 7.89095 458C63.7195 458 129 518.224 129 565.231Z"
-            fill="#C7E0F5"
-          />
-        </g>
-      </svg>
-    </div>
-
     <!-- The gears and the word "Gear" form one picture. The <h1> gives the page its main heading:
          role="img" + aria-label make screen readers read it as "Gear" -->
     <h1>
@@ -188,12 +105,11 @@ export default defineComponent({
 <!-- Tailwind has no classes for custom animations, so they are written here.
      "scoped" means these styles only work inside this page, not on other pages -->
 <style scoped>
-/* Change these three values to make the animations faster or calmer */
+/* Change this value to make the gears faster or calmer.
+   (The drifting bubbles are in app/components/start-pin/StartPinBackground.vue) */
 .start-screen {
   /* One full turn of the big gear. The small gear follows automatically */
---gear-turn-time: 18s;
---bubble-drift-time: 17s;
---bubble-distance: 6px;
+  --gear-turn-time: 18s;
 }
 
 /* ---- Rotating gears ---- */
@@ -228,56 +144,9 @@ export default defineComponent({
   }
 }
 
-/* ---- Drifting background shapes ---- */
-
-/* Every shape drifts from its own place a few pixels away and back again (alternate), with soft easing.
-   Each shape gets its own speed and direction, and a negative delay so it is already halfway on page load */
-.bubble-1 {
-  animation: bubble-drift-up-right calc(var(--bubble-drift-time) * 1.18) ease-in-out -3s infinite alternate;
-}
-
-.bubble-2 {
-  animation: bubble-drift-up-left calc(var(--bubble-drift-time) * 0.9) ease-in-out -9s infinite alternate;
-}
-
-.bubble-3 {
-  animation: bubble-drift-down-left calc(var(--bubble-drift-time) * 1.1) ease-in-out -5s infinite alternate;
-}
-
-.bubble-4 {
-  animation: bubble-drift-up-right calc(var(--bubble-drift-time) * 0.86) ease-in-out -12s infinite alternate;
-}
-
-.bubble-5 {
-  animation: bubble-drift-up-left calc(var(--bubble-drift-time) * 1.27) ease-in-out -7s infinite alternate;
-}
-
-.bubble-6 {
-  animation: bubble-drift-down-left calc(var(--bubble-drift-time) * 1) ease-in-out -15s infinite alternate;
-}
-
-@keyframes bubble-drift-up-right {
-  to {
-    transform: translate(var(--bubble-distance), calc(var(--bubble-distance) * -0.7));
-  }
-}
-
-@keyframes bubble-drift-up-left {
-  to {
-    transform: translate(calc(var(--bubble-distance) * -0.8), calc(var(--bubble-distance) * -1));
-  }
-}
-
-@keyframes bubble-drift-down-left {
-  to {
-    transform: translate(calc(var(--bubble-distance) * -1), calc(var(--bubble-distance) * 0.6));
-  }
-}
-
 /* People who turned on "reduce motion" on their phone or computer see the still design */
 @media (prefers-reduced-motion: reduce) {
-  .gear,
-  .bubble {
+  .gear {
     animation: none;
   }
 }

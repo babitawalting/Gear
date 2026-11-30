@@ -29,6 +29,72 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* ---- Page animations ----
+   Which page change gets which animation is chosen in app/middleware/page-transitions.global.ts.
+   Vue adds these classes to a page while it leaves or comes in:
+   -leave-active / -enter-active: during the whole animation (how long and how it moves)
+   -leave-to: where the leaving page ends, -enter-from: where the new page starts.
+   Behind the pages the bubbles flow to their new places (app/components/shared/BubbleBackground.vue) */
+
+/* "zoom-fade" (start → PIN, PIN → home): the old page zooms in a little (8%) while it fades out,
+   as if the user flies into it. transform-origin: the zoom grows from the point the page sets in --zoom-origin-y
+   (the gears on the start screen, the keypad on the PIN screen), or from the middle when it sets nothing */
+.zoom-fade-leave-active {
+  transition:
+    opacity 350ms ease-in,
+    transform 350ms ease-in;
+  transform-origin: 50% var(--zoom-origin-y, 50%);
+}
+
+.zoom-fade-leave-to {
+  opacity: 0;
+  transform: scale(1.08);
+}
+
+/* Then the new page fades in */
+.zoom-fade-enter-active {
+  transition: opacity 400ms ease-out;
+}
+
+.zoom-fade-enter-from {
+  opacity: 0;
+}
+
+/* "fade" (going back): the old page fades out, then the new page fades in */
+.fade-leave-active,
+.fade-enter-active {
+  transition: opacity 300ms ease-in-out;
+}
+
+.fade-leave-to,
+.fade-enter-from {
+  opacity: 0;
+}
+
+/* The top bar and the navigation bar fade in and out with the page when they appear or disappear
+   (see app/layouts/default.vue). Same timing as the page that fades in */
+.bar-fade-enter-active,
+.bar-fade-leave-active {
+  transition: opacity 400ms ease-out;
+}
+
+.bar-fade-enter-from,
+.bar-fade-leave-to {
+  opacity: 0;
+}
+
+/* People who turned on "reduce motion" get the new screen straight away */
+@media (prefers-reduced-motion: reduce) {
+  .zoom-fade-leave-active,
+  .zoom-fade-enter-active,
+  .fade-leave-active,
+  .fade-enter-active,
+  .bar-fade-enter-active,
+  .bar-fade-leave-active {
+    transition: none;
+  }
+}
+
 body {
   font-family: var(--font-sans);
   font-weight: 400;

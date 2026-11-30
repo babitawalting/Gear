@@ -1,7 +1,7 @@
 <!-- app/pages/home.vue
      The file name is the route: this page is at /home (Nuxt file-based routing).
      The home screen from the Figma design "Home V3". The PIN screen (/pin) opens this page after the right PIN.
-     The top bar (TopBar), the background shapes (PageBackground) and the navigation bar (BottomNav)
+     The top bar (TopBar), the background shapes (BubbleBackground) and the navigation bar (BottomNav)
      come from the default layout, so this page only holds its own content. -->
 <script lang="ts">
 // definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
