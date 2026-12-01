@@ -45,7 +45,8 @@ export default defineComponent({
       <FilterBar v-model:sort="sort" :sort-options="sortOptions" />
     </div>
 
-    <ul class="-mt-2 flex flex-col gap-3">
+    <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping -->
+    <MovingList class="-mt-2 flex flex-col gap-3">
       <li v-for="message in sortedMessages" :key="message.id">
         <ProfileMessageCard
           :to="`/profile/messages/${message.id}`"
@@ -55,6 +56,6 @@ export default defineComponent({
           :is-unread="message.isUnread"
         />
       </li>
-    </ul>
+    </MovingList>
   </div>
 </template>

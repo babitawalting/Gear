@@ -90,7 +90,8 @@ export default defineComponent({
     <SearchBar v-model="search" placeholder="Zoek in mijn gedeelde plannen" />
     <FilterBar v-model="filter" v-model:sort="sort" :filters="filters" :sort-options="sortOptions" />
 
-    <ul v-if="filteredPlans.length > 0" class="flex flex-col gap-4">
+    <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping -->
+    <MovingList v-if="filteredPlans.length > 0" class="flex flex-col gap-4">
       <li v-for="plan in filteredPlans" :key="plan.key">
         <!-- The same card as the plans overview: tapping it opens the plan (the example plan has no page, so no link).
              Every card on this page is shared, so the shared icon is always on.
@@ -103,7 +104,7 @@ export default defineComponent({
           is-shared
         />
       </li>
-    </ul>
+    </MovingList>
     <!-- role="status" makes screen readers announce this when nothing matches the search or filter -->
     <p v-else-if="hasLoadedPlans" role="status" class="text-sm font-normal text-grey">Geen gedeelde plannen gevonden</p>
   </div>

@@ -83,6 +83,31 @@ html {
   opacity: 0;
 }
 
+/* ---- Lists that move (sorting, filtering, searching) ----
+   Used by app/components/shared/MovingList.vue (Vue's <TransitionGroup name="list">).
+   -move: an item that stays in the list glides to its new place.
+          cubic-bezier(...) is a custom speed curve: it starts slowly, speeds up and lands softly
+   -enter / -leave: an item that comes in or goes out fades and grows or shrinks a little (96%) */
+.list-move,
+.list-enter-active,
+.list-leave-active {
+  transition:
+    transform 450ms cubic-bezier(0.55, 0, 0.1, 1),
+    opacity 300ms ease;
+}
+
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+/* A leaving item is taken out of the list while it fades, so the other items can already slide into its place.
+   MovingList pins it to the spot where it was (top, left and width) */
+.list-leave-active {
+  position: absolute;
+}
+
 /* People who turned on "reduce motion" get the new screen straight away */
 @media (prefers-reduced-motion: reduce) {
   .zoom-fade-leave-active,
@@ -90,7 +115,10 @@ html {
   .fade-leave-active,
   .fade-enter-active,
   .bar-fade-enter-active,
-  .bar-fade-leave-active {
+  .bar-fade-leave-active,
+  .list-move,
+  .list-enter-active,
+  .list-leave-active {
     transition: none;
   }
 }

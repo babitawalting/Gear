@@ -139,7 +139,9 @@ export default defineComponent({
     <ArchiveSwitch v-model="view" :options="viewOptions" label="Weergave plannen" />
     <SearchBar v-model="search" placeholder="Zoek in mijn plannen" />
 
-    <ul v-if="filteredPlans.length > 0" class="flex flex-col gap-4">
+    <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping.
+         Switching between Overzicht and Archief fades the old cards out and the new cards in -->
+    <MovingList v-if="filteredPlans.length > 0" class="flex flex-col gap-4">
       <li v-for="plan in filteredPlans" :key="plan.id">
         <!-- Archived plans get their own card, with the archive date instead of a progress bar -->
         <PlansOverviewArchiveCard
@@ -160,7 +162,7 @@ export default defineComponent({
           @open-menu="openMenu(plan)"
         />
       </li>
-    </ul>
+    </MovingList>
     <!-- role="status" makes screen readers announce this when the list becomes empty -->
     <p v-else-if="hasLoadedPlans" role="status" class="text-sm font-normal text-grey">Geen plannen gevonden</p>
 
