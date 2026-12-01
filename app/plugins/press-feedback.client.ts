@@ -12,7 +12,8 @@
 // When the tap opens another page, the page change waits until the animation is finished (see router.beforeEach below).
 //
 // Works for every <button> and every link (<a>, which is what <NuxtLink> becomes), so pages and components don't
-// have to do anything. Two attributes change what happens:
+// have to do anything. Three attributes change what happens:
+// - data-press-target on another element (for example a <label> row in a drawer): it gets the feedback like a button
 // - data-press-card on a link: the link covers a whole card (the cards with the "after:inset-0" link),
 //   so the card around it (<article>) gets the feedback instead of only the link text
 // - data-press="off" on a button or link: no feedback (for example the start screen, which is one big link)
@@ -87,14 +88,21 @@ export default defineNuxtPlugin((nuxtApp) => {
     "click",
     (event) => {
       // The button or link that was tapped (the tap can be on an icon or text inside it, closest() walks up to it)
-      const control = (event.target as HTMLElement | null)?.closest<HTMLElement>("a, button");
+      const control = (event.target as HTMLElement | null)?.closest<HTMLElement>("a, button, [data-press-target]");
       if (!control || control.dataset.press === "off" || control.matches(":disabled, [aria-disabled='true']")) {
         return;
       }
       // A link that covers a whole card: the card gets the feedback
       const target = control.hasAttribute("data-press-card") ? (control.closest<HTMLElement>("article") ?? control) : control;
+      // Tapping a <label> also sends a second click to the checkbox or radio inside it. That second click must not
+      // start the feedback again, so we skip an element that is already playing it
+      if (target.getAnimations().some((animation) => animation.id === "press-feedback")) {
+        return;
+      }
       const animation = playFeedback(target, chosenVersion());
       if (animation) {
+        // The name of the animation, so we can find it again (see above)
+        animation.id = "press-feedback";
         // .finished is a promise that is ready when the animation ends. catch(): an interrupted animation is fine too
         runningAnimation = animation.finished.catch(() => {});
       }

@@ -32,13 +32,6 @@ export default defineComponent({
       isShareSheetOpen: false,
       // Sample data for now: the people the user recently shared a plan with (app/utils/sharePlanContacts.ts)
       contacts: recentContacts,
-      // The short message at the top: true while it is shown, and what it says.
-      // `toastMessage` empty means the standard text of the toast. `toastTo` empty means the toast is not a link
-      isToastOpen: false,
-      toastTitle: "",
-      toastPlanTitle: "",
-      toastMessage: "",
-      toastTo: "",
     };
   },
   computed: {
@@ -61,26 +54,11 @@ export default defineComponent({
     if (this.$route.query.view === "archive") {
       this.view = "archive";
     }
-    // /plans-overview?cancelled=HAVO beschrijving shows the "Plan geannuleerd" message (the plan page does this after "Niet nodig").
-    // The query is removed again right away, so the message does not come back when the page is reloaded
-    const cancelled = this.$route.query.cancelled;
-    if (typeof cancelled === "string" && cancelled !== "") {
-      this.showToast("Plan geannuleerd", cancelled, `Het plan "${cancelled}" is niet nodig en is geannuleerd.`);
-      this.$router.replace({ query: {} });
-    }
     // loadOverviewPlans is auto-imported from app/utils/overviewPlans.ts. The shared plans overview (/shared) uses it too
     this.plans = loadOverviewPlans();
     this.hasLoadedPlans = true;
   },
   methods: {
-    // Shows the short message at the top. The sheet-less toast closes by itself after 5 seconds (SharePlanToast)
-    showToast(title: string, planTitle: string, message = "", to = "") {
-      this.toastTitle = title;
-      this.toastPlanTitle = planTitle;
-      this.toastMessage = message;
-      this.toastTo = to;
-      this.isToastOpen = true;
-    },
     // Called when the user taps the three dots on a card: remember which plan it is and open the options sheet
     openMenu(plan: OverviewPlan) {
       this.selectedPlan = plan;
@@ -92,7 +70,8 @@ export default defineComponent({
       if (!this.selectedPlan) return;
       archiveOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
-      this.showToast("Plan gearchiveerd", this.selectedPlan.title, `Het plan "${this.selectedPlan.title}" staat nu in uw archief.`);
+      // $toast: the short message at the top (app/plugins/toast.ts)
+      this.$toast.show({ title: "Plan gearchiveerd", message: `Het plan "${this.selectedPlan.title}" staat nu in uw archief.` });
     },
     // "Plan uit archief halen" in the options sheet (only for an archived plan). The plan moves back to the "Overzicht" view
     unarchiveSelectedPlan() {
@@ -100,7 +79,7 @@ export default defineComponent({
       if (!this.selectedPlan) return;
       unarchiveOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
-      this.showToast("Plan teruggezet", this.selectedPlan.title, `Het plan "${this.selectedPlan.title}" staat weer in uw overzicht.`);
+      this.$toast.show({ title: "Plan teruggezet", message: `Het plan "${this.selectedPlan.title}" staat weer in uw overzicht.` });
     },
     // "Plan delen" in the options sheet: the options sheet closes and the share sheet opens
     startSharing() {
@@ -114,7 +93,7 @@ export default defineComponent({
       if (!this.selectedPlan) return;
       shareOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
-      this.showToast("Plan gedeeld", this.selectedPlan.title, "", this.selectedPlan.to);
+      this.$toast.show({ title: "Plan gedeeld", message: `Het plan "${this.selectedPlan.title}" is gedeeld.`, to: this.selectedPlan.to });
     },
     // Called when the user chose a category and pressed "Plan starten"
     handleStartPlan(category: string) {
@@ -192,15 +171,6 @@ export default defineComponent({
       :contacts="contacts"
       @close="isShareSheetOpen = false"
       @share="shareSelectedPlan"
-    />
-    <!-- The short message after a plan was cancelled, archived or shared. Without `to` it has no arrow and tapping it closes it -->
-    <SharePlanToast
-      :open="isToastOpen"
-      :plan-title="toastPlanTitle"
-      :title="toastTitle"
-      :message="toastMessage"
-      :to="toastTo"
-      @close="isToastOpen = false"
     />
   </div>
 </template>

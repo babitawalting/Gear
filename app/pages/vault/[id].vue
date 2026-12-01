@@ -23,14 +23,18 @@ export default defineComponent({
       // The notes and the file name, so they can be used with v-model. They are saved when they change (see watch)
       notes: "",
       fileName: "",
-      // True while the sheet "Document verwijderen?" is shown
-      isDeleteSheetOpen: false,
+      // True while the popup "Document verwijderen?" is shown
+      isDeletePopupOpen: false,
     };
   },
   computed: {
     // The id of this document, from the address: /vault/cv gives "cv"
     documentId(): string {
       return String(this.$route.params.id);
+    },
+    // The text in the popup "Document verwijderen?"
+    deleteMessage(): string {
+      return `"${this.document?.title ?? ""}" wordt uit uw kluis en uit uw plannen gehaald. Dit kunt u niet ongedaan maken.`;
     },
     // The line under the title: the category and the date the document was added, for example "Carrière · 17 september 2026"
     subtitle(): string {
@@ -69,10 +73,14 @@ export default defineComponent({
       updateVaultDocument(this.documentId, { title: newTitle });
       this.document = { ...this.document, title: newTitle };
     },
-    // The user confirmed "Verwijderen": the document is taken out of the vault and the user goes back to the vault
+    // The user confirmed "Verwijderen": the document is taken out of the vault and the user goes back to the vault,
+    // with a short message at the top ($toast, app/plugins/toast.ts)
     deleteDocument() {
+      if (!this.document) return;
+      const title = this.document.title;
       deleteVaultDocument(this.documentId);
-      this.isDeleteSheetOpen = false;
+      this.isDeletePopupOpen = false;
+      this.$toast.show({ title: "Document verwijderd", message: `"${title}" is uit uw kluis gehaald.` });
       navigateTo("/vault");
     },
   },
@@ -97,18 +105,21 @@ export default defineComponent({
           type="button"
           aria-haspopup="dialog"
           class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sand bg-white px-4 py-2 text-sm font-normal text-blue focus-visible:outline-2 focus-visible:outline-blue"
-          @click="isDeleteSheetOpen = true"
+          @click="isDeletePopupOpen = true"
         >
           <IconDisplay name="xmark" class="size-5" />
           Verwijderen
         </button>
       </div>
 
-      <VaultDeleteSheet
-        :open="isDeleteSheetOpen"
-        :title="document.title"
-        @close="isDeleteSheetOpen = false"
-        @delete="deleteDocument"
+      <!-- The question "Document verwijderen?" in the middle of the screen (shared component) -->
+      <ConfirmPopup
+        :open="isDeletePopupOpen"
+        title="Document verwijderen?"
+        :message="deleteMessage"
+        confirm-label="Verwijderen"
+        @close="isDeletePopupOpen = false"
+        @confirm="deleteDocument"
       />
     </template>
 

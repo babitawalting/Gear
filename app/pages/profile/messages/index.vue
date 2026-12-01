@@ -8,7 +8,8 @@
 // There is no backTo on purpose: the back button goes back in the browser history (see TopBar), so the flow
 // profile → messages → message goes back the same way. With backTo every back press would add a new history step,
 // and back on the profile would then return to this page instead of the home screen.
-definePageMeta({ bottomNav: true });
+// backTo: Berichten is a page of the profile, so the back button goes to the profile ("Ravi's profiel")
+definePageMeta({ bottomNav: true, backTo: "/profile" });
 
 export default defineComponent({
   // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
