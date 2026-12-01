@@ -22,7 +22,7 @@ export default defineComponent({
       return vaultCategoryIcon(this.category);
     },
     formattedDate(): string {
-      return formatVaultDate(this.date);
+      return formatVaultDate(this.date, this.$settings.state.language);
     },
   },
 });

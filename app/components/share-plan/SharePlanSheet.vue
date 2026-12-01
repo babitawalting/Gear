@@ -77,14 +77,14 @@ export default defineComponent({
 <template>
   <BottomSheet
     :open="open"
-    title="Deel mijn plan"
-    subtitle="Met wie wil je dit plan delen?"
+    :title="$t('share.title')"
+    :subtitle="$t('share.subtitle')"
     fixed-height
     @close="$emit('close')"
   >
     <template #top>
-      <SearchBar v-model="search" placeholder="Zoek op gebruikersnaam, e-mail of organisatie" />
-      <h3 class="mt-2 text-sm font-semibold text-navy">Recentelijk gedeeld met</h3>
+      <SearchBar v-model="search" :placeholder="$t('share.search')" />
+      <h3 class="mt-2 text-sm font-semibold text-navy">{{ $t("share.recent") }}</h3>
     </template>
 
     <!-- MovingList: when the search changes, the names slide to their new place instead of jumping -->
@@ -99,11 +99,11 @@ export default defineComponent({
       </li>
     </MovingList>
     <!-- Shown when the search finds nobody. role="status": screen readers announce it -->
-    <p v-if="filteredContacts.length === 0" role="status" class="text-sm font-normal text-grey">Geen resultaten gevonden.</p>
+    <p v-if="filteredContacts.length === 0" role="status" class="text-sm font-normal text-grey">{{ $t("share.noResults") }}</p>
 
     <!-- The bottom button, always visible. Grey and disabled until at least one person is chosen -->
     <template #footer>
-      <PrimaryButton label="Plan delen" icon="share" :disabled="!hasSelection" @click="handleShare" />
+      <PrimaryButton :label="$t('plans.share')" icon="share" :disabled="!hasSelection" @click="handleShare" />
     </template>
   </BottomSheet>
 </template>

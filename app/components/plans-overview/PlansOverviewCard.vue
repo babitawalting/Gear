@@ -57,20 +57,20 @@ export default defineComponent({
         <template v-else>{{ title }}</template>
       </h2>
       <!-- The shared progress bar, the same one as on the plan detail screen -->
-      <ProgressBar :progress="progress" :label="`Voortgang ${title}`" />
+      <ProgressBar :progress="progress" :label="$t('progress.of', { title })" />
     </div>
 
     <!-- Shared indicator: the icon is decorative, so the text is for screen readers -->
     <div v-if="isShared" class="shrink-0">
       <IconDisplay name="people-arrows" class="size-6 text-blue" />
-      <span class="sr-only">Gedeeld met een andere gebruiker</span>
+      <span class="sr-only">{{ $t("plans.sharedWithOther") }}</span>
     </div>
 
     <!-- Menu button. The negative margins keep the 44px touch target inside the 52px card.
          `relative` puts it above the stretched link, so it can be tapped without opening the plan -->
     <button
       type="button"
-      aria-label="Meer opties"
+      :aria-label="$t('common.moreOptions')"
       class="relative -my-1 -mr-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-grey focus-visible:outline-2 focus-visible:outline-blue"
       @click="$emit('open-menu')"
     >

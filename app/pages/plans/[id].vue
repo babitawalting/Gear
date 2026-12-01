@@ -7,9 +7,11 @@
 definePageMeta({ backTo: "/plans-overview" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Plan" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.plan") });
   },
   data() {
     return {
@@ -87,10 +89,10 @@ export default defineComponent({
     },
     // When a step is done and closed, the description shows the result. Otherwise the normal text
     step1Description(): string {
-      return this.hasLicenseB && this.openStep !== 1 ? "Rijbewijs B" : "Documenten uit uw kluis";
+      return this.hasLicenseB && this.openStep !== 1 ? this.$t("licenceTypes.name", { code: "B" }) : this.$t("steps.documentsFromVault");
     },
     step2Description(): string {
-      return this.examDone && this.openStep !== 2 ? "Examens afgerond" : "Vereiste examens voor dit rijbewijs";
+      return this.examDone && this.openStep !== 2 ? this.$t("drivingLicence.examsDone") : this.$t("drivingLicence.examsRequired");
     },
   },
   watch: {
@@ -150,22 +152,22 @@ export default defineComponent({
 <template>
   <div class="flex flex-col gap-6 pt-4 pb-7">
     <!-- The title with the three dots: tapping the dots lets the user change the title (shared component) -->
-    <EditableTitle :title="planTitle" subtitle="Rijbewijs behalen" @save="saveTitle" />
+    <EditableTitle :title="planTitle" :subtitle="$t('flows.drivingLicence')" @save="saveTitle" />
 
-    <ProgressBar :progress="progress" size="large" :label="`Voortgang ${planTitle}`" />
+    <ProgressBar :progress="progress" size="large" :label="$t('progress.of', { title: planTitle })" />
 
     <!-- The four steps. Each row has the marker of the vertical progress bar on the left and the step on the right -->
     <div>
       <div class="flex gap-4">
         <StepMarker :is-done="done[0]" :is-next="nextIndex === 0" :is-open="openStep === 1" :line-above="lineAbove(1)" :line-below="lineBelow(1)" />
         <div class="min-w-0 flex-1 pb-4">
-          <StepCard :number="1" title="Wat heb ik al?" :description="step1Description" :is-open="openStep === 1" :can-add-evidence="false" @toggle="toggle(1)">
+          <StepCard :number="1" :title="$t('steps.whatDoIHave')" :description="step1Description" :is-open="openStep === 1" :can-add-evidence="false" @toggle="toggle(1)">
             <p v-if="!hasLicenseB" class="mb-1 text-xs leading-4 font-normal text-grey">
-              Er ontbreekt nog een document in uw kluis. Voeg het toe om verder te gaan.
+              {{ $t("drivingLicence.missingDocument") }}
             </p>
             <!-- "+ Toevoegen" adds the document, "Verwijderen" (the pencil) takes it away again. The progress and the steps after this one
                  follow by themselves, because they are worked out from hasLicenseB (see drivingLicenceDoneSteps in app/utils/planProgress.ts) -->
-            <DocumentRow title="Rijbewijs B" :is-missing="!hasLicenseB" @add="hasLicenseB = true" @remove="hasLicenseB = false" />
+            <DocumentRow :title="$t('licenceTypes.name', { code: 'B' })" :is-missing="!hasLicenseB" @add="hasLicenseB = true" @remove="hasLicenseB = false" />
           </StepCard>
         </div>
       </div>
@@ -173,7 +175,7 @@ export default defineComponent({
       <div class="flex gap-4">
         <StepMarker :is-done="done[1]" :is-next="nextIndex === 1" :is-open="openStep === 2" :line-above="lineAbove(2)" :line-below="lineBelow(2)" />
         <div class="min-w-0 flex-1 pb-4">
-          <StepCard :number="2" title="Examens" :description="step2Description" :is-locked="step2Locked" :is-open="openStep === 2" :can-add-evidence="false" @toggle="toggle(2)">
+          <StepCard :number="2" :title="$t('drivingLicence.exams')" :description="step2Description" :is-locked="step2Locked" :is-open="openStep === 2" :can-add-evidence="false" @toggle="toggle(2)">
             <PPFGetDrivingLicenceExamCard :is-read-only="step2Locked" @completed="completeExam" />
           </StepCard>
         </div>
@@ -182,10 +184,10 @@ export default defineComponent({
       <div class="flex gap-4">
         <StepMarker :is-done="done[2]" :is-next="nextIndex === 2" :is-open="openStep === 3" :line-above="lineAbove(3)" :line-below="lineBelow(3)" />
         <div class="min-w-0 flex-1 pb-4">
-          <StepCard :number="3" title="Rijbewijs aanvragen" description="Via uw gemeente of de RDW" :is-locked="step3Locked" :is-open="openStep === 3" :can-add-evidence="false" @toggle="toggle(3)">
+          <StepCard :number="3" :title="$t('drivingLicence.request')" :description="$t('drivingLicence.requestText')" :is-locked="step3Locked" :is-open="openStep === 3" :can-add-evidence="false" @toggle="toggle(3)">
             <PPFGetDrivingLicenceRequestCard
               v-model:appointment-date="appointmentDate"
-              text="Na uw praktijkexamen vraagt u uw rijbewijs aan bij uw gemeente, of online via de RDW."
+              :text="$t('drivingLicence.requestExplanation')"
               municipality-url="https://www.rijksoverheid.nl"
               rdw-url="https://www.rdw.nl/het-rijbewijs/rijbewijs-halen/hoe-werkt-het-halen-van-een-rijbewijs"
               :is-read-only="step3Locked"
@@ -199,7 +201,7 @@ export default defineComponent({
       <div class="flex gap-4">
         <StepMarker :is-done="done[3]" :is-next="nextIndex === 3" :is-open="openStep === 4" :line-above="lineAbove(4)" :line-below="lineBelow(4)" />
         <div class="min-w-0 flex-1">
-          <StepCard :number="4" title="Ophalen en toevoegen" description="Upload uw nieuwe rijbewijs" :is-locked="step4Locked" :is-open="openStep === 4" :can-add-evidence="false" @toggle="toggle(4)">
+          <StepCard :number="4" :title="$t('drivingLicence.collect')" :description="$t('drivingLicence.collectText')" :is-locked="step4Locked" :is-open="openStep === 4" :can-add-evidence="false" @toggle="toggle(4)">
             <PPFGetDrivingLicenceCollectCard
               :appointment-date="appointmentDate"
               :is-received="licenseReceived"

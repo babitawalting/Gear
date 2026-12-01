@@ -24,7 +24,7 @@ export default defineComponent({
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
       <h3 class="truncate text-base leading-5 font-semibold text-navy">{{ title }}</h3>
       <!-- The shared progress bar, the same one as in the plan overview (green at 100%) -->
-      <ProgressBar :progress="progress" :label="`Voortgang ${title}`" />
+      <ProgressBar :progress="progress" :label="$t('progress.of', { title })" />
     </div>
 
     <IconDisplay name="arrow-right" class="size-6 shrink-0 text-blue" />

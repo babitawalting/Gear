@@ -10,11 +10,19 @@ export const jobApplicationStepCount = 3;
 // Sample data for now: the documents the vacancy asks for (step 2, "Vacaturevereisten").
 // The id is the same as the id of the document in the vault (app/utils/vaultDocuments.ts), so the plan can see
 // when the user added that document. Motivatiebrief and VOG are not in the sample vault, so they start as missing
-export const jobApplicationRequirements = [
-  { id: "hbo-diploma", title: "HBO Diploma - ICT" },
-  { id: "cv", title: "CV" },
-  { id: "motivation-letter", title: "Motivatiebrief" },
-  { id: "certificate-of-conduct", title: "VOG" },
+// One document a plan asks for. titleKey is the key of its name in app/locales (the page shows it with $t),
+// params fills in a gap in that text, for example { diploma: "VWO" } for "{diploma} diploma"
+export interface PlanRequirement {
+  id: string;
+  titleKey: string;
+  params?: Record<string, string>;
+}
+
+export const jobApplicationRequirements: PlanRequirement[] = [
+  { id: "hbo-diploma", titleKey: "requirements.hboDiploma" },
+  { id: "cv", titleKey: "requirements.cv" },
+  { id: "motivation-letter", titleKey: "requirements.motivationLetter" },
+  { id: "certificate-of-conduct", titleKey: "requirements.certificateOfConduct" },
 ];
 
 // The title a plan gets when the user has not given it one (sample data for now)

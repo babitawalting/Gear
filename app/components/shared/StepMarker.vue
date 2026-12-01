@@ -44,8 +44,8 @@ export default defineComponent({
     },
     // A text for screen readers, because the circle itself is only a drawing
     statusText(): string {
-      if (this.isDone) return "Afgerond";
-      return this.isNext ? "Volgende stap" : "Nog niet beschikbaar";
+      if (this.isDone) return this.$t("steps.done");
+      return this.isNext ? this.$t("steps.next") : this.$t("steps.notAvailable");
     },
   },
   methods: {

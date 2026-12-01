@@ -8,27 +8,31 @@
 definePageMeta({ backTo: "/plans-overview" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Type rijbewijs" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.licenceType") });
   },
   data() {
     return {
-      // The licence types the user can choose from (the categories from rijksoverheid.nl)
+      // The licence types the user can choose from (the categories from rijksoverheid.nl).
+      // code is the letter on the licence. The name ("Rijbewijs B") and the description come from app/locales
+      // (licenceTypes.b, ...), so they follow the chosen language
       licenseTypes: [
-        { value: "am", title: "Rijbewijs AM", description: "Bromfiets, scooter, speedpedelec, snorfiets en brommobiel" },
-        { value: "a", title: "Rijbewijs A, A1 of A2", description: "Motor" },
-        { value: "b", title: "Rijbewijs B", description: "Auto" },
-        { value: "be", title: "Rijbewijs BE", description: "Auto (B) met aanhanger" },
-        { value: "c", title: "Rijbewijs C", description: "Vrachtwagen" },
-        { value: "ce", title: "Rijbewijs CE", description: "Vrachtwagen (C) met aanhanger" },
-        { value: "c1", title: "Rijbewijs C1", description: "Lichte vrachtwagen (gewicht tussen 3500 en 7500 kilo)" },
-        { value: "c1e", title: "Rijbewijs C1E", description: "Vrachtwagen (C1) met aanhanger" },
-        { value: "d", title: "Rijbewijs D", description: "Bus (meer dan 8 personen)" },
-        { value: "de", title: "Rijbewijs DE", description: "Bus (D) met aanhanger" },
-        { value: "d1", title: "Rijbewijs D1", description: "Kleine bus (8 tot 16 personen)" },
-        { value: "d1e", title: "Rijbewijs D1E", description: "Kleine bus (D1) met aanhanger" },
-        { value: "t", title: "Rijbewijs T", description: "Trekker (tractor)" },
+        { value: "am", code: "AM" },
+        { value: "a", code: "A, A1, A2" },
+        { value: "b", code: "B" },
+        { value: "be", code: "BE" },
+        { value: "c", code: "C" },
+        { value: "ce", code: "CE" },
+        { value: "c1", code: "C1" },
+        { value: "c1e", code: "C1E" },
+        { value: "d", code: "D" },
+        { value: "de", code: "DE" },
+        { value: "d1", code: "D1" },
+        { value: "d1e", code: "D1E" },
+        { value: "t", code: "T" },
       ],
       // The chosen licence type. Empty means nothing is chosen yet
       selectedLicense: "",
@@ -77,7 +81,7 @@ export default defineComponent({
       // so the next page can read it
       navigateTo({
         path: "/personal-plan-flow/get-driving-licence/plan-details",
-        query: { title: chosen.title, license: chosen.value },
+        query: { title: this.$t("licenceTypes.name", { code: chosen.code }), license: chosen.value },
       });
     },
   },
@@ -86,17 +90,17 @@ export default defineComponent({
 
 <template>
   <div class="flex flex-1 flex-col gap-4 pt-4 pb-7">
-    <PageHeader title="Type rijbewijs" subtitle="Welk rijbewijs wilt u behalen?" />
+    <PageHeader :title="$t('pageTitles.licenceType')" :subtitle="$t('licenceTypes.question')" />
 
-    <div role="radiogroup" aria-label="Type rijbewijs" class="flex flex-col gap-4">
+    <div role="radiogroup" :aria-label="$t('pageTitles.licenceType')" class="flex flex-col gap-4">
       <OptionCard
         v-for="license in licenseTypes"
         :key="license.value"
         v-model="selectedLicense"
         name="license"
         :value="license.value"
-        :title="license.title"
-        :description="license.description"
+        :title="$t('licenceTypes.name', { code: license.code })"
+        :description="$t(`licenceTypes.${license.value}`)"
       />
     </div>
 
@@ -112,7 +116,7 @@ export default defineComponent({
     <!-- Floats at the bottom of the screen, over the list. It is always there, grey until a type is chosen -->
     <!-- 28px above the bottom of the screen, or above the navigation bar when a page shows it (--bottom-nav-space is set in the layout) -->
     <div class="sticky bottom-[calc(var(--bottom-nav-space)+28px)] mt-auto">
-      <PrimaryButton label="Volgende" :disabled="selectedLicense === ''" @click="goToNextStep" />
+      <PrimaryButton :label="$t('common.next')" :disabled="selectedLicense === ''" @click="goToNextStep" />
     </div>
   </div>
 </template>

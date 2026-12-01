@@ -19,7 +19,8 @@ export default defineComponent({
     // True while the step is locked: the "+ Toevoegen" button stays visible, but is grey and can't be used yet
     isDisabled: { type: Boolean, default: false },
     // The text on the add button, in Dutch (the "+" is an icon)
-    addLabel: { type: String, default: "Toevoegen" },
+    // Empty: "Toevoegen" in the chosen language
+    addLabel: { type: String, default: "" },
     // False hides the pencil, for example in a locked step where nothing can be changed yet
     canEdit: { type: Boolean, default: true },
   },
@@ -60,7 +61,7 @@ export default defineComponent({
       @click="$emit('add')"
     >
       <IconDisplay name="plus" class="size-3" />
-      {{ addLabel }}<span class="sr-only"> {{ title }}</span>
+      {{ addLabel || $t("common.add") }}<span class="sr-only"> {{ title }}</span>
     </button>
 
     <template v-else-if="canEdit">
@@ -71,13 +72,13 @@ export default defineComponent({
         class="relative flex h-7 shrink-0 items-center rounded-xl border border-sand bg-white px-3 text-xs font-normal text-blue before:absolute before:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         @click="remove"
       >
-        Verwijderen<span class="sr-only"> {{ title }} uit dit plan</span>
+        {{ $t("common.delete") }}<span class="sr-only"> {{ $t("documentRow.fromThisPlan", { title }) }}</span>
       </button>
       <!-- One button for both moments (pencil and cross), so the keyboard focus stays on it when it changes.
            It looks 28px, but before:-inset-2 makes the tappable area 44px (the skill's minimum) -->
       <button
         type="button"
-        :aria-label="isEditing ? 'Bewerken annuleren' : `${title} bewerken`"
+        :aria-label="isEditing ? $t('common.cancelEditing') : $t('documentRow.edit', { title })"
         :aria-expanded="isEditing"
         class="relative flex size-7 shrink-0 items-center justify-center rounded-xl text-white before:absolute before:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         :class="isEditing ? 'bg-grey' : 'bg-blue'"

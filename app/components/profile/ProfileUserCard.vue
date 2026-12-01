@@ -24,8 +24,8 @@ export default defineComponent({
         aria-disabled="true"
         class="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue px-3 py-2 text-sm font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
       >
-        Openbaar profiel bekijken
-        <span class="sr-only">(binnenkort beschikbaar)</span>
+        {{ $t("profile.viewPublic") }}
+        <span class="sr-only">{{ $t("common.comingSoon") }}</span>
         <IconDisplay name="arrow-right" class="size-5" />
       </button>
     </div>

@@ -22,9 +22,11 @@ interface SharedPlanCard {
 }
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Gedeeld" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.shared") });
   },
   data() {
     return {
@@ -37,9 +39,9 @@ export default defineComponent({
       sortOptions: alphabeticalSortOptions,
       // The three plan categories
       filters: [
-        { value: "career", label: "Carrière", icon: "industry" },
-        { value: "education", label: "Educatie", icon: "school" },
-        { value: "personal", label: "Persoonlijk", icon: "id-card" },
+        { value: "career", labelKey: "categories.career", icon: "industry" },
+        { value: "education", labelKey: "categories.education", icon: "school" },
+        { value: "personal", labelKey: "categories.personal", icon: "id-card" },
       ],
       // All plans of the user. Loaded in mounted(), because the plans are saved in the browser (see app/utils/overviewPlans.ts)
       plans: [] as OverviewPlan[],
@@ -86,8 +88,8 @@ export default defineComponent({
   <div class="flex flex-1 flex-col gap-4 py-4">
     <!-- The same spacing as the plans overview and the vault: 16px (gap-4) between every part.
          The top bar and navigation bar come from the layout -->
-    <PageHeader title="Gedeeld" subtitle="Een overzicht van uw gedeelde plannen" />
-    <SearchBar v-model="search" placeholder="Zoek in mijn gedeelde plannen" />
+    <PageHeader :title="$t('pageTitles.shared')" :subtitle="$t('shared.subtitle')" />
+    <SearchBar v-model="search" :placeholder="$t('shared.search')" />
     <FilterBar v-model="filter" v-model:sort="sort" :filters="filters" :sort-options="sortOptions" />
 
     <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping -->
@@ -106,6 +108,6 @@ export default defineComponent({
       </li>
     </MovingList>
     <!-- role="status" makes screen readers announce this when nothing matches the search or filter -->
-    <p v-else-if="hasLoadedPlans" role="status" class="text-sm font-normal text-grey">Geen gedeelde plannen gevonden</p>
+    <p v-else-if="hasLoadedPlans" role="status" class="text-sm font-normal text-grey">{{ $t("shared.noPlans") }}</p>
   </div>
 </template>

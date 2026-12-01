@@ -14,9 +14,11 @@
 definePageMeta({ backTo: "/plans-overview" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Diplomabeschrijving" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.diplomaDescription") });
   },
   data() {
     return {
@@ -92,7 +94,7 @@ export default defineComponent({
       return this.completedSteps < 3;
     },
     // The documents the user needs, with the name of the chosen diploma (auto-imported from app/utils/diplomaDescriptionProgress.ts)
-    requirements(): { id: string; title: string }[] {
+    requirements(): PlanRequirement[] {
       return diplomaDescriptionRequirements(this.diploma);
     },
     // The organisation that makes the description: SBB for an MBO diploma, Nuffic for all other diplomas
@@ -105,30 +107,30 @@ export default defineComponent({
     },
     // When a step is concluded and closed, the description shows the result. Otherwise the normal text
     step1Description(): string {
-      return this.done[0] && this.openStep !== 1 ? "Gecontroleerd" : "Is het nodig?";
+      return this.done[0] && this.openStep !== 1 ? this.$t("diploma.checked") : this.$t("diploma.isItNeeded");
     },
     step2Description(): string {
-      return this.done[1] && this.openStep !== 2 ? "Documenten compleet" : "Documenten uit uw kluis";
+      return this.done[1] && this.openStep !== 2 ? this.$t("diploma.documentsComplete") : this.$t("steps.documentsFromVault");
     },
     step3Description(): string {
-      if (this.done[2] && this.openStep !== 3) return "Aangevraagd";
-      return `Via ${this.organisation}`;
+      if (this.done[2] && this.openStep !== 3) return this.$t("diploma.requested");
+      return this.$t("diploma.via", { organisation: this.organisation });
     },
     step3Text(): string {
       if (isMboDiploma(this.diploma)) {
-        return "Een MBO-diploma loopt niet via Nuffic. U vraagt de diplomabeschrijving aan bij SBB. Kosten en wachttijd vindt u op de website van SBB.";
+        return this.$t("diploma.step3TextMbo");
       }
-      return "Nuffic maakt de diplomabeschrijving. De kosten zijn € 130,68, betaling gaat via de Nuffic website.";
+      return this.$t("diploma.step3Text");
     },
     step4Description(): string {
-      if (this.done[3] && this.openStep !== 4) return "Gedownload";
-      return isMboDiploma(this.diploma) ? "Wachttijd verschilt" : "Meestal binnen 4 weken";
+      if (this.done[3] && this.openStep !== 4) return this.$t("diploma.downloaded");
+      return isMboDiploma(this.diploma) ? this.$t("diploma.waitVaries") : this.$t("diploma.waitFourWeeks");
     },
     step4Text(): string {
       if (isMboDiploma(this.diploma)) {
-        return "De wachttijd verschilt. Download de diplomabeschrijving daarna en voeg hem toe aan uw kluis.";
+        return this.$t("diploma.step4TextMbo");
       }
-      return "Nuffic maakt de diplomabeschrijving meestal binnen 4 weken. Download hem daarna en voeg hem toe aan uw kluis.";
+      return this.$t("diploma.step4Text");
     },
   },
   watch: {
@@ -192,7 +194,7 @@ export default defineComponent({
     cancelPlan() {
       this.isCancelled = true;
       saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
-      this.$toast.show({ title: "Plan geannuleerd", message: `Het plan "${this.planTitle}" is niet nodig en is geannuleerd.` });
+      this.$toast.show({ title: this.$t("toasts.planCancelled"), message: this.$t("toasts.planCancelledText", { title: this.planTitle }) });
       navigateTo("/plans-overview");
     },
     // Called by the pencil ("Verwijderen") of a piece of evidence: takes the document out of that step
@@ -235,7 +237,7 @@ export default defineComponent({
       this.isShared = true;
       // Saved right away: the watcher would only save after the page is gone
       saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
-      this.$toast.show({ title: "Plan gedeeld", message: `Het plan "${this.planTitle}" is gedeeld.`, to: this.$route.path });
+      this.$toast.show({ title: this.$t("toasts.planShared"), message: this.$t("toasts.planSharedText", { title: this.planTitle }), to: this.$route.path });
       navigateTo("/plans-overview");
     },
     // Called by EditableTitle when the user saved a new title. The watcher on savedProgress saves it,
@@ -250,7 +252,7 @@ export default defineComponent({
       // Saved right away: the watcher would only save after the page is gone
       saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
       // The archive tab of the plans overview opens, with a short message at the top
-      this.$toast.show({ title: "Plan gearchiveerd", message: `Het plan "${this.planTitle}" staat nu in uw archief.` });
+      this.$toast.show({ title: this.$t("toasts.planArchived"), message: this.$t("toasts.planArchivedText", { title: this.planTitle }) });
       navigateTo("/plans-overview?view=archive");
     },
   },
@@ -260,9 +262,9 @@ export default defineComponent({
 <template>
   <div class="flex flex-col gap-6 pt-4 pb-7">
     <!-- The title with the three dots: tapping the dots lets the user change the title (shared component) -->
-    <EditableTitle :title="planTitle" subtitle="Diplomabeschrijving aanvragen" @save="saveTitle" />
+    <EditableTitle :title="planTitle" :subtitle="$t('flows.diplomaDescription')" @save="saveTitle" />
 
-    <ProgressBar :progress="progress" size="large" :label="`Voortgang ${planTitle}`" />
+    <ProgressBar :progress="progress" size="large" :label="$t('progress.of', { title: planTitle })" />
 
     <!-- The four steps. Each row has the marker of the vertical progress bar on the left and the step on the right -->
     <div>
@@ -271,21 +273,21 @@ export default defineComponent({
         <div class="min-w-0 flex-1 pb-4">
           <StepCard
             :number="1"
-            title="Controleer eerst"
+            :title="$t('diploma.checkFirst')"
             :description="step1Description"
             :is-open="openStep === 1"
             :can-add-evidence="false"
             @toggle="toggle(1)"
           >
             <p class="mb-1 text-xs leading-4 font-normal text-grey">
-              Vraag bij de betreffende instelling, werkgever of land of een diplomabeschrijving nodig is.
+              {{ $t("diploma.checkText") }}
             </p>
             <!-- The user has to tap the first button to confirm the check, or the second one when the description is not needed.
                  They are only there while step 1 is the current step -->
             <template v-if="nextIndex === 0" #actions>
               <div class="mt-3 flex flex-col gap-3">
-                <PrimaryButton label="Gecontroleerd, dit is nodig" @click="confirmCheck" />
-                <CancelButton label="Niet nodig, plan annuleren" @click="cancelPlan" />
+                <PrimaryButton :label="$t('diploma.confirmNeeded')" @click="confirmCheck" />
+                <CancelButton :label="$t('diploma.notNeeded')" @click="cancelPlan" />
               </div>
             </template>
           </StepCard>
@@ -297,7 +299,7 @@ export default defineComponent({
         <div class="min-w-0 flex-1 pb-4">
           <StepCard
             :number="2"
-            title="Wat heb ik al?"
+            :title="$t('steps.whatDoIHave')"
             :description="step2Description"
             :is-locked="step2Locked"
             :is-open="openStep === 2"
@@ -305,13 +307,13 @@ export default defineComponent({
             @toggle="toggle(2)"
           >
             <p class="mb-1 text-xs leading-4 font-normal text-grey">
-              {{ organisation }} maakt de diplomabeschrijving. U heeft {{ requirements.length === 1 ? "dit document" : "deze documenten" }} nodig.
+              {{ requirements.length === 1 ? $t("diploma.needOne", { organisation }) : $t("diploma.needMany", { organisation }) }}
             </p>
             <!-- A locked step can be read, but nothing can be added or removed yet: the "+ Toevoegen" buttons are grey -->
             <DocumentRow
               v-for="requirement in requirements"
               :key="requirement.id"
-              :title="requirement.title"
+              :title="$t(requirement.titleKey, requirement.params)"
               :has-line="requirements.length > 1"
               :is-missing="!hasDocument(requirement.id)"
               :is-disabled="step2Locked"
@@ -328,7 +330,7 @@ export default defineComponent({
         <div class="min-w-0 flex-1 pb-4">
           <StepCard
             :number="3"
-            title="Aanvragen en betalen"
+            :title="$t('diploma.requestAndPay')"
             :description="step3Description"
             :is-locked="step3Locked"
             :is-open="openStep === 3"
@@ -344,7 +346,7 @@ export default defineComponent({
               class="mt-3 flex min-h-7.25 w-full items-center justify-center rounded-xl px-4 py-1.5 text-center text-xs leading-4 font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
               :class="step3Locked ? 'bg-grey' : 'bg-blue'"
             >
-              Naar de website van {{ organisation }}
+              {{ $t("diploma.toWebsite", { organisation }) }}
             </button>
           </StepCard>
         </div>
@@ -355,7 +357,7 @@ export default defineComponent({
         <div class="min-w-0 flex-1">
           <StepCard
             :number="4"
-            title="Wachten en downloaden"
+            :title="$t('diploma.waitAndDownload')"
             :description="step4Description"
             :is-locked="step4Locked"
             :is-open="openStep === 4"
@@ -371,7 +373,7 @@ export default defineComponent({
               class="mt-3 flex min-h-7.25 w-full items-center justify-center rounded-xl px-4 py-1.5 text-center text-xs leading-4 font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
               :class="step4Locked ? 'bg-grey' : 'bg-blue'"
             >
-              Diplomabeschrijving toevoegen aan kluis
+              {{ $t("diploma.addToVault") }}
             </button>
           </StepCard>
         </div>
@@ -398,9 +400,9 @@ export default defineComponent({
         @click="archivePlan"
       >
         <IconDisplay name="archive" class="size-5" />
-        Plan archiveren
+        {{ $t("plans.archivePlan") }}
       </button>
-      <PrimaryButton label="Plan delen" icon="share" @click="isShareSheetOpen = true" />
+      <PrimaryButton :label="$t('plans.share')" icon="share" @click="isShareSheetOpen = true" />
     </div>
 
     <SharePlanSheet

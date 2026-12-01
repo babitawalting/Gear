@@ -7,7 +7,7 @@
 export interface VaultDocument {
   // A fixed id. A plan remembers which documents it uses by their id
   id: string;
-  // The name of the document, in Dutch
+  // The name of the document, as the user wrote it (not translated)
   title: string;
   // The category: one of the values in vaultCategories below
   category: string;
@@ -20,13 +20,14 @@ export interface VaultDocument {
 }
 
 // The categories of the vault, with the icon of each (the same as in the "Toevoegen" sheet of the vault design).
-// "Carrière" and "Educatie" use the same value and icon as the plan categories, so the whole app uses one word for each
+// "Carrière" and "Educatie" use the same value and icon as the plan categories, so the whole app uses one word for each.
+// labelKey is the key of the name in app/locales (shown with $t, so it follows the chosen language)
 export const vaultCategories = [
-  { value: "certificates", label: "Certificaten", icon: "award" },
-  { value: "career", label: "Carrière", icon: "industry" },
-  { value: "education", label: "Educatie", icon: "school" },
-  { value: "medical", label: "Medisch", icon: "stethoscope" },
-  { value: "other", label: "Overig", icon: "folder" },
+  { value: "certificates", labelKey: "categories.certificates", icon: "award" },
+  { value: "career", labelKey: "categories.career", icon: "industry" },
+  { value: "education", labelKey: "categories.education", icon: "school" },
+  { value: "medical", labelKey: "categories.medical", icon: "stethoscope" },
+  { value: "other", labelKey: "categories.other", icon: "folder" },
 ];
 
 // The sample documents the vault starts with. The user can rename and delete them, just like their own documents
@@ -101,9 +102,10 @@ export function findVaultDocument(id: string): VaultDocument | undefined {
   return loadVaultDocuments().find((document) => document.id === id);
 }
 
-// The label of a category, for example "Certificaten" for "certificates"
-export function vaultCategoryLabel(category: string): string {
-  return vaultCategories.find((item) => item.value === category)?.label ?? "Overig";
+// The key of the name of a category, for example "categories.certificates" for "certificates".
+// Show it with $t: $t(vaultCategoryLabelKey("certificates")) gives "Certificaten" or "Certificates"
+export function vaultCategoryLabelKey(category: string): string {
+  return vaultCategories.find((item) => item.value === category)?.labelKey ?? "categories.other";
 }
 
 // The icon of a category, for example "award" for "certificates". Unknown categories get the folder
@@ -111,9 +113,12 @@ export function vaultCategoryIcon(category: string): string {
   return vaultCategories.find((item) => item.value === category)?.icon ?? "folder";
 }
 
-// Turns "2026-09-17" into "17 september 2026", the way the vault design writes dates
-export function formatVaultDate(date: string): string {
-  const months = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
-  const [year, month, day] = date.split("-");
-  return `${Number(day)} ${months[Number(month) - 1]} ${year}`;
+// Turns "2026-09-17" into "17 september 2026" (Dutch) or "17 September 2026" (English), the way the vault design
+// writes dates. language is $settings.state.language. Intl.DateTimeFormat is built into JavaScript and knows the
+// names of the months in every language
+export function formatVaultDate(date: string, language: string = "nl"): string {
+  const [year, month, day] = date.split("-").map(Number);
+  // new Date(year, month - 1, day): months start at 0 in JavaScript (0 is January)
+  const formatter = new Intl.DateTimeFormat(language === "en" ? "en-GB" : "nl-NL", { day: "numeric", month: "long", year: "numeric" });
+  return formatter.format(new Date(year!, month! - 1, day!));
 }

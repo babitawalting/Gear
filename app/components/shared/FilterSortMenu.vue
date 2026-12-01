@@ -83,7 +83,7 @@ export default defineComponent({
       @click="toggleMenu"
     >
       <IconDisplay name="arrow-down-short-wide" class="size-6" />
-      <span :class="isActive ? 'text-white' : 'text-navy'">Sorteren</span>
+      <span :class="isActive ? 'text-white' : 'text-navy'">{{ $t("sort.button") }}</span>
     </button>
 
     <!-- The menu: a white card with a sand border and the same soft shadow as the navigation bar.
@@ -93,7 +93,7 @@ export default defineComponent({
       id="filter-sort-menu"
       class="absolute top-full left-0 z-30 mt-2 flex w-52 flex-col rounded-xl border border-sand bg-white p-2 shadow-lg shadow-navy/15"
     >
-      <p id="filter-sort-menu-title" class="px-2 pt-1 pb-1 text-xs leading-4 font-normal text-grey">Sorteren op</p>
+      <p id="filter-sort-menu-title" class="px-2 pt-1 pb-1 text-xs leading-4 font-normal text-grey">{{ $t("sort.menuTitle") }}</p>
       <!-- role="group" with aria-labelledby: screen readers read "Sorteren op" before the choices.
            aria-pressed tells which choice is on -->
       <div role="group" aria-labelledby="filter-sort-menu-title" class="flex flex-col">
@@ -110,7 +110,7 @@ export default defineComponent({
                so all texts start at the same line -->
           <IconDisplay v-if="modelValue === option.value" name="check" class="size-4 shrink-0" />
           <span v-else class="size-4 shrink-0" aria-hidden="true" />
-          {{ option.label }}
+          {{ $t(option.labelKey) }}
         </button>
       </div>
     </div>

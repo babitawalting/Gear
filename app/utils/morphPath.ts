@@ -1,5 +1,5 @@
 // app/utils/morphPath.ts
-// Blends one SVG shape (and one color) into another, for the bubbles of BubbleBackground that flow from one page to the next.
+// Blends one SVG shape into another, for the bubbles of BubbleBackground that flow from one page to the next.
 // Nuxt auto-imports everything in app/utils, so components can use this without an import.
 //
 // An SVG path is a list of letters (what to draw) and numbers (where to draw it), for example
@@ -28,15 +28,4 @@ export function morphPath(from: string, to: string, amount: number): string {
     // toFixed(2): two decimals are more than precise enough for the screen and keep the path short
     return (start + (end - start) * amount).toFixed(2);
   });
-}
-
-// Blends one color into another, written as "#E8F3F9". amount 0 gives `from`, 1 gives `to`.
-// A color is three numbers (red, green, blue from 0 to 255), so we blend each number on its own
-export function mixColor(from: string, to: string, amount: number): string {
-  // "#E8F3F9" → [232, 243, 249]: every two letters after the # are one number written in base 16
-  const toNumbers = (color: string) => [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
-  const fromRgb = toNumbers(from);
-  const toRgb = toNumbers(to);
-  const mixed = fromRgb.map((value, index) => Math.round(value + (toRgb[index]! - value) * amount));
-  return `rgb(${mixed.join(", ")})`;
 }

@@ -79,15 +79,15 @@ export default defineComponent({
 <template>
   <BottomSheet
     :open="open"
-    title="Bewijs toevoegen"
-    subtitle="Kies documenten uit uw kluis"
+    :title="$t('vaultPicker.title')"
+    :subtitle="$t('vaultPicker.subtitle')"
     fixed-height
     @close="$emit('close')"
   >
     <!-- The search field and the category filters stay in place, only the list scrolls.
          Tapping a chosen filter again shows all documents -->
     <template #top>
-      <SearchBar v-model="search" placeholder="Zoek in mijn kluis..." />
+      <SearchBar v-model="search" :placeholder="$t('vault.search')" />
       <FilterBar v-model="category" :filters="filters" />
     </template>
 
@@ -109,11 +109,11 @@ export default defineComponent({
       </MovingList>
     </ClientOnly>
     <!-- Shown when the search and filter find nothing. role="status": screen readers announce it -->
-    <p v-if="filteredDocuments.length === 0" role="status" class="text-sm font-normal text-grey">Geen documenten gevonden.</p>
+    <p v-if="filteredDocuments.length === 0" role="status" class="text-sm font-normal text-grey">{{ $t("vault.noDocumentsFound") }}</p>
 
     <!-- The bottom button, always visible. Grey and disabled until at least one document is chosen -->
     <template #footer>
-      <PrimaryButton label="Toevoegen" icon="plus" :disabled="!hasSelection" @click="handleAdd" />
+      <PrimaryButton :label="$t('common.add')" icon="plus" :disabled="!hasSelection" @click="handleAdd" />
     </template>
   </BottomSheet>
 </template>

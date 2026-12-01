@@ -12,9 +12,11 @@
 definePageMeta({ bottomNav: true, backTo: "/profile" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Berichten" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.messages") });
   },
   data() {
     return {
@@ -39,10 +41,10 @@ export default defineComponent({
 
 <template>
   <div class="flex flex-1 flex-col gap-6 py-4">
-    <PageHeader title="Berichten" subtitle="Bekijk berichten en updates" />
+    <PageHeader :title="$t('pageTitles.messages')" :subtitle="$t('messages.subtitle')" />
 
     <div class="flex flex-col gap-2.5">
-      <SearchBar v-model="search" placeholder="Zoek in mijn berichten" />
+      <SearchBar v-model="search" :placeholder="$t('messages.search')" />
       <FilterBar v-model:sort="sort" :sort-options="sortOptions" />
     </div>
 

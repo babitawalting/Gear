@@ -35,7 +35,7 @@ export default defineComponent({
         class="flex min-h-7.25 py-1.5 leading-4 text-center w-full items-center justify-center rounded-xl px-4 text-xs font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         :class="filledButtonClasses"
       >
-        Zoek rijschool in de omgeving
+        {{ $t("drivingLicence.findSchool") }}
       </button>
       <button
         type="button"
@@ -43,7 +43,7 @@ export default defineComponent({
         class="flex min-h-7.25 py-1.5 leading-4 text-center w-full items-center justify-center rounded-xl border bg-white px-4 text-xs font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         :class="outlineButtonClasses"
       >
-        Ik heb al een rijschool
+        {{ $t("drivingLicence.haveSchool") }}
       </button>
       <button
         type="button"
@@ -52,7 +52,7 @@ export default defineComponent({
         :class="outlineButtonClasses"
         @click="$emit('completed')"
       >
-        Ik heb dit examen al afgerond
+        {{ $t("drivingLicence.examDone") }}
       </button>
     </div>
   </div>

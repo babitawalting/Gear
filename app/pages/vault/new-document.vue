@@ -10,9 +10,11 @@
 definePageMeta({ bottomNav: true, backTo: "/vault" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Nieuw document" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.newDocument") });
   },
   data() {
     return {
@@ -64,7 +66,7 @@ export default defineComponent({
         notes: this.notes,
         fileName: this.fileName,
       });
-      this.$toast.show({ title: "Document toegevoegd", message: `"${this.title.trim()}" staat nu in uw kluis.`, to: `/vault/${id}` });
+      this.$toast.show({ title: this.$t("toasts.documentAdded"), message: this.$t("toasts.documentAddedText", { title: this.title.trim() }), to: `/vault/${id}` });
       navigateTo("/vault");
     },
   },
@@ -73,10 +75,10 @@ export default defineComponent({
 
 <template>
   <div class="flex flex-1 flex-col gap-6 pt-4 pb-7">
-    <PageHeader title="Nieuw document" subtitle="Upload een nieuw document naar uw kluis" />
+    <PageHeader :title="$t('pageTitles.newDocument')" :subtitle="$t('vault.newSubtitle')" />
 
     <div class="flex flex-col gap-5">
-      <FormField v-model="title" label="Titel" placeholder="Voeg hier een titel toe" required />
+      <FormField v-model="title" :label="$t('common.title')" :placeholder="$t('vault.titlePlaceholder')" required />
       <NotesField v-model="notes" placeholder="" />
     </div>
 
@@ -87,7 +89,7 @@ export default defineComponent({
     <div class="sticky bottom-[calc(var(--bottom-nav-space)+24px)] mt-auto flex justify-end">
       <!-- floating: the button gets the same soft shadow as the round add button, because it also floats above the page -->
       <div class="w-fit">
-        <PrimaryButton label="Toevoegen" icon="floppy-disk" floating :disabled="!canAdd" @click="addDocument" />
+        <PrimaryButton :label="$t('common.add')" icon="floppy-disk" floating :disabled="!canAdd" @click="addDocument" />
       </div>
     </div>
   </div>

@@ -46,7 +46,7 @@ export default defineComponent({
       <h2 class="truncate text-sm leading-4 font-semibold text-navy">{{ title }}</h2>
       <p class="truncate text-sm leading-4 font-normal text-grey">
         <!-- Hidden text: screen readers say what the date means, the screen only shows the date -->
-        <span class="sr-only">Gearchiveerd op</span>
+        <span class="sr-only">{{ $t("plans.archivedOn") }}</span>
         <!-- <time> with a datetime attribute lets browsers and screen readers read the date correctly -->
         <time :datetime="archivedAt">{{ formattedDate }}</time>
       </p>
@@ -55,13 +55,13 @@ export default defineComponent({
     <!-- Shared indicator: the icon is decorative, so the text is for screen readers -->
     <div v-if="isShared" class="shrink-0">
       <IconDisplay name="people-arrows" class="size-6 text-blue" />
-      <span class="sr-only">Gedeeld met een andere gebruiker</span>
+      <span class="sr-only">{{ $t("plans.sharedWithOther") }}</span>
     </div>
 
     <!-- Menu button. The negative margins keep the 44px touch target inside the 52px card -->
     <button
       type="button"
-      aria-label="Meer opties"
+      :aria-label="$t('common.moreOptions')"
       class="-my-1 -mr-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-grey focus-visible:outline-2 focus-visible:outline-blue"
       @click="$emit('open-menu')"
     >

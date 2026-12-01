@@ -22,9 +22,9 @@ export default defineComponent({
     // The text for screen readers: the error, or how many digits are filled in
     statusText(): string {
       if (this.hasError) {
-        return "Onjuiste pincode, probeer het opnieuw";
+        return this.$t("pin.wrong");
       }
-      return `${this.filledCount} van ${this.total} cijfers ingevuld`;
+      return this.$t("pin.filled", { count: this.filledCount, total: this.total });
     },
   },
 });
@@ -80,5 +80,10 @@ export default defineComponent({
   .pin-dots-shake {
     animation: none;
   }
+}
+
+/* The same for "Minder beweging" in Instellingen (the class on <html>). :global(...) makes the whole rule reach outside this component */
+:global(.reduce-motion .pin-dots-shake) {
+  animation: none;
 }
 </style>

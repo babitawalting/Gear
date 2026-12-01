@@ -38,23 +38,23 @@ export default defineComponent({
 </script>
 
 <template>
-  <BottomSheet :open="open" title="Toevoegen" subtitle="Onder welke categorie valt het nieuwe document?" @close="$emit('close')">
+  <BottomSheet :open="open" :title="$t('common.add')" :subtitle="$t('vault.categoryQuestion')" @close="$emit('close')">
     <!-- The same rows as in the category drawer of a new plan (shared component) -->
-    <div role="radiogroup" aria-label="Categorie" class="flex flex-col gap-4">
+    <div role="radiogroup" :aria-label="$t('common.category')" class="flex flex-col gap-4">
       <PlanCategorySheetRow
         v-for="item in categories"
         :key="item.value"
         v-model="category"
         name="vault-category"
         :value="item.value"
-        :label="item.label"
+        :label="$t(item.labelKey)"
         :icon="item.icon"
       />
     </div>
 
     <!-- "Document toevoegen" is Disabled (grey) until a category is chosen -->
     <template #footer>
-      <PrimaryButton label="Document toevoegen" :disabled="category === ''" @click="handleChoose" />
+      <PrimaryButton :label="$t('vault.addDocument')" :disabled="category === ''" @click="handleChoose" />
     </template>
   </BottomSheet>
 </template>

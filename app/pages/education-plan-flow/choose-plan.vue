@@ -8,15 +8,17 @@
 definePageMeta({ backTo: "/plans-overview" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Nieuw educatieplan" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.newEducationPlan") });
   },
   data() {
     return {
       // The options the user can choose from. There is only one for now, more education plans may come later
       options: [
-        { value: "diploma-description", title: "Diplomabeschrijving aanvragen", description: "Laat uw diploma uitleggen voor een opleiding of baan in het buitenland" },
+        { value: "diploma-description", titleKey: "flows.diplomaDescription", descriptionKey: "flows.diplomaDescriptionText" },
       ],
       // The chosen option. With only one option it is chosen right away
       selectedOption: "diploma-description",
@@ -50,23 +52,23 @@ export default defineComponent({
 
 <template>
   <div class="flex flex-1 flex-col gap-4 pt-4 pb-7">
-    <PageHeader title="Nieuw educatieplan" subtitle="Welk educatieplan wilt u starten?" />
+    <PageHeader :title="$t('pageTitles.newEducationPlan')" :subtitle="$t('flows.educationQuestion')" />
 
-    <div role="radiogroup" aria-label="Educatieplan" class="flex flex-col gap-4">
+    <div role="radiogroup" :aria-label="$t('flows.educationPlan')" class="flex flex-col gap-4">
       <OptionCard
         v-for="option in options"
         :key="option.value"
         v-model="selectedOption"
         name="option"
         :value="option.value"
-        :title="option.title"
-        :description="option.description"
+        :title="$t(option.titleKey)"
+        :description="$t(option.descriptionKey)"
       />
     </div>
 
     <!-- mt-auto pushes the button to the bottom of the screen -->
     <div class="mt-auto">
-      <PrimaryButton label="Volgende" :disabled="selectedOption === ''" @click="goToNextStep" />
+      <PrimaryButton :label="$t('common.next')" :disabled="selectedOption === ''" @click="goToNextStep" />
     </div>
   </div>
 </template>

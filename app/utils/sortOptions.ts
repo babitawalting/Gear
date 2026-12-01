@@ -3,18 +3,19 @@
 // The vault, the shared plans and the messages all use this, so sorting works the same on every page.
 // Nuxt auto-imports everything in app/utils, so pages can use this without an import.
 
-// One choice in the menu: `value` is for the code, `label` is the Dutch text the user sees
+// One choice in the menu: `value` is for the code, `labelKey` is the key of the text the user sees
+// (app/locales/nl.ts and en.ts, the menu shows it with $t)
 export interface SortOption {
   value: string;
-  label: string;
+  labelKey: string;
 }
 
 // All choices: on date (newest or oldest first) and alphabetical (A to Z or the reverse)
 export const sortOptions: SortOption[] = [
-  { value: "newest", label: "Nieuwste eerst" },
-  { value: "oldest", label: "Oudste eerst" },
-  { value: "a-z", label: "Naam (A-Z)" },
-  { value: "z-a", label: "Naam (Z-A)" },
+  { value: "newest", labelKey: "sort.newest" },
+  { value: "oldest", labelKey: "sort.oldest" },
+  { value: "a-z", labelKey: "sort.aToZ" },
+  { value: "z-a", labelKey: "sort.zToA" },
 ];
 
 // Only the alphabetical choices, for lists without dates (the shared plans don't have a date yet)

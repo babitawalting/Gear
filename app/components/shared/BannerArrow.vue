@@ -38,7 +38,7 @@ export default defineComponent({
     <span class="flex min-w-0 flex-1 flex-col">
       <span class="text-sm leading-5 font-semibold text-navy">
         {{ title }}
-        <span v-if="hasNotification" class="sr-only">(nieuw)</span>
+        <span v-if="hasNotification" class="sr-only">{{ $t("common.new") }}</span>
       </span>
       <span class="text-xs leading-4 font-normal text-grey">{{ description }}</span>
     </span>

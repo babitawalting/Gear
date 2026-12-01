@@ -9,9 +9,9 @@ export default defineComponent({
     return {
       // Sample items from the Figma design. Later these come from the user's plans and documents
       items: [
-        { label: "Afgerond plan", title: "Inschrijven cyber security cursus" },
-        { label: "Recent bewijs", title: "HBO Diploma - ICT" },
-        { label: "Afgerond plan", title: "Rijbewijs B" },
+        { labelKey: "home.finishedPlan", title: "Inschrijven cyber security cursus" },
+        { labelKey: "home.recentEvidence", title: "HBO Diploma - ICT" },
+        { labelKey: "home.finishedPlan", title: "Rijbewijs B" },
       ],
     };
   },
@@ -23,14 +23,14 @@ export default defineComponent({
     <!-- The title is written in normal letters, uppercase only changes the look.
          tracking-wider adds the extra space between the letters from the design -->
     <h2 id="quick-continue-title" class="mb-1 text-xs leading-4 font-semibold tracking-wider text-grey uppercase">
-      Snel verder
+      {{ $t("home.quickContinue") }}
     </h2>
 
     <!-- divide-y draws a sand line between the rows (not above the first or under the last) -->
     <ul class="flex flex-col divide-y divide-sand">
       <li v-for="item in items" :key="item.title" class="flex items-center gap-3 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span class="text-xs leading-4 font-normal text-grey">{{ item.label }}</span>
+          <span class="text-xs leading-4 font-normal text-grey">{{ $t(item.labelKey) }}</span>
           <span class="text-sm leading-5 font-normal text-navy">{{ item.title }}</span>
         </div>
         <!-- The arrow is only decoration for now (IconDisplay hides it from screen readers) -->

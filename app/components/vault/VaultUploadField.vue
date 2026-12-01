@@ -49,8 +49,8 @@ export default defineComponent({
     />
     <span v-if="hasFile" class="flex min-w-0 max-w-full flex-col">
       <span class="truncate text-sm leading-5 font-semibold text-navy">{{ modelValue }}</span>
-      <span class="text-xs leading-4 font-normal text-grey">Tik om een ander bestand te kiezen</span>
+      <span class="text-xs leading-4 font-normal text-grey">{{ $t("vault.chooseOtherFile") }}</span>
     </span>
-    <span v-else class="text-sm leading-5 font-normal text-grey">Upload een bestand</span>
+    <span v-else class="text-sm leading-5 font-normal text-grey">{{ $t("vault.uploadFile") }}</span>
   </label>
 </template>

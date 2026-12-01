@@ -20,7 +20,7 @@ export default defineComponent({
     message: { type: String, required: true },
     // The texts of the two buttons, in Dutch
     confirmLabel: { type: String, required: true },
-    cancelLabel: { type: String, default: "Annuleren" },
+    cancelLabel: { type: String, default: "" },
   },
   // "close": the user chose not to ("Annuleren", Escape or a tap next to the popup)
   // "confirm": the user pressed the main button
@@ -49,7 +49,8 @@ export default defineComponent({
   methods: {
     // People who turned on "reduce motion" on their phone or computer get the popup straight away
     prefersReducedMotion(): boolean {
-      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // prefersReducedMotion (app/utils/motion.ts): the system setting or "Minder beweging" in Instellingen
+      return prefersReducedMotion();
     },
     // Opens the real <dialog>: it grows from 95% to its own size while it fades in.
     // element.animate() is built into the browser (the Web Animations API). "::backdrop" is the blurred background
@@ -118,7 +119,7 @@ export default defineComponent({
       <!-- flex-wrap: when both buttons don't fit next to each other (small phones), the second one goes under the first.
            Both then fill the whole width, because they have flex-1 -->
       <div class="mt-6 flex flex-wrap gap-4">
-        <CancelButton :label="cancelLabel" @click="$emit('close')" />
+        <CancelButton :label="cancelLabel || $t('common.cancel')" @click="$emit('close')" />
         <PrimaryButton :label="confirmLabel" @click="$emit('confirm')" />
       </div>
     </div>

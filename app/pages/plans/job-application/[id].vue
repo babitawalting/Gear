@@ -13,9 +13,11 @@
 definePageMeta({ backTo: "/plans-overview" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Sollicitatie" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.jobApplication") });
   },
   data() {
     return {
@@ -99,13 +101,13 @@ export default defineComponent({
       if (this.done[0] && this.openStep !== 1) {
         return this.evidenceFor(1).map((item) => item.title).join(", ");
       }
-      return "Documenten uit uw kluis";
+      return this.$t("steps.documentsFromVault");
     },
     step2Description(): string {
-      return this.done[1] && this.openStep !== 2 ? "Vereisten compleet" : "Zie wat ontbreekt";
+      return this.done[1] && this.openStep !== 2 ? this.$t("jobApplication.requirementsComplete") : this.$t("jobApplication.seeMissing");
     },
     step3Description(): string {
-      return this.done[2] && this.openStep !== 3 ? "Aanvullen afgerond" : "Optionele documenten toevoegen";
+      return this.done[2] && this.openStep !== 3 ? this.$t("jobApplication.extraDone") : this.$t("jobApplication.extraText");
     },
     // The documents that are already in the step of the open drawer: the drawer leaves them out
     vaultHiddenIds(): string[] {
@@ -234,7 +236,7 @@ export default defineComponent({
       this.isShared = true;
       // Saved right away: the watcher would only save after the page is gone
       saveJobApplicationProgress(this.planId, this.savedProgress);
-      this.$toast.show({ title: "Plan gedeeld", message: `Het plan "${this.planTitle}" is gedeeld.`, to: this.$route.path });
+      this.$toast.show({ title: this.$t("toasts.planShared"), message: this.$t("toasts.planSharedText", { title: this.planTitle }), to: this.$route.path });
       navigateTo("/plans-overview");
     },
     // Called by EditableTitle when the user saved a new title. The watcher on savedProgress saves it,
@@ -249,7 +251,7 @@ export default defineComponent({
       // Saved right away: the watcher would only save after the page is gone
       saveJobApplicationProgress(this.planId, this.savedProgress);
       // The archive tab of the plans overview opens, with a short message at the top
-      this.$toast.show({ title: "Plan gearchiveerd", message: `Het plan "${this.planTitle}" staat nu in uw archief.` });
+      this.$toast.show({ title: this.$t("toasts.planArchived"), message: this.$t("toasts.planArchivedText", { title: this.planTitle }) });
       navigateTo("/plans-overview?view=archive");
     },
   },
@@ -259,9 +261,9 @@ export default defineComponent({
 <template>
   <div class="flex flex-col gap-6 pt-4 pb-7">
     <!-- The title with the three dots: tapping the dots lets the user change the title (shared component) -->
-    <EditableTitle :title="planTitle" subtitle="Sollicitatie" @save="saveTitle" />
+    <EditableTitle :title="planTitle" :subtitle="$t('flows.jobApplication')" @save="saveTitle" />
 
-    <ProgressBar :progress="progress" size="large" :label="`Voortgang ${planTitle}`" />
+    <ProgressBar :progress="progress" size="large" :label="$t('progress.of', { title: planTitle })" />
 
     <!-- The three steps. Each row has the marker of the vertical progress bar on the left and the step on the right -->
     <div>
@@ -270,7 +272,7 @@ export default defineComponent({
         <div class="min-w-0 flex-1 pb-4">
           <StepCard
             :number="1"
-            title="Wat heb ik al?"
+            :title="$t('steps.whatDoIHave')"
             :description="step1Description"
             :is-open="openStep === 1"
             :evidence="evidenceFor(1)"
@@ -279,7 +281,7 @@ export default defineComponent({
             @remove-evidence="removeEvidence(1, $event)"
           >
             <p v-if="evidenceFor(1).length === 0" class="mb-1 text-xs leading-4 font-normal text-grey">
-              Voeg de documenten uit uw kluis toe die u al heeft voor deze sollicitatie.
+              {{ $t("jobApplication.step1Text") }}
             </p>
           </StepCard>
         </div>
@@ -290,7 +292,7 @@ export default defineComponent({
         <div class="min-w-0 flex-1 pb-4">
           <StepCard
             :number="2"
-            title="Vacaturevereisten"
+            :title="$t('jobApplication.requirements')"
             :description="step2Description"
             :is-locked="step2Locked"
             :is-open="openStep === 2"
@@ -300,14 +302,13 @@ export default defineComponent({
             @remove-evidence="removeEvidence(2, $event)"
           >
             <p v-if="missingCount > 0" class="mb-1 text-xs leading-4 font-normal text-grey">
-              De vacature vraagt om {{ missingCount === 1 ? "een document" : `${missingCount} documenten` }} die nog niet in dit plan
-              {{ missingCount === 1 ? "staat" : "staan" }}.
+              {{ missingCount === 1 ? $t("jobApplication.missingOne") : $t("jobApplication.missingMany", { count: missingCount }) }}
             </p>
             <!-- A locked step can be read, but nothing can be added or removed yet -->
             <DocumentRow
               v-for="requirement in requirements"
               :key="requirement.id"
-              :title="requirement.title"
+              :title="$t(requirement.titleKey, requirement.params)"
               :has-line="requirements.length > 1"
               :is-missing="!hasDocument(requirement.id) && !step2Locked"
               :can-edit="!step2Locked && hasDocument(requirement.id)"
@@ -323,7 +324,7 @@ export default defineComponent({
         <div class="min-w-0 flex-1">
           <StepCard
             :number="3"
-            title="Aanvullen"
+            :title="$t('jobApplication.extra')"
             :description="step3Description"
             :is-locked="step3Locked"
             :is-open="openStep === 3"
@@ -333,11 +334,11 @@ export default defineComponent({
             @remove-evidence="removeEvidence(3, $event)"
           >
             <p class="mb-1 text-xs leading-4 font-normal text-grey">
-              Niet verplicht: voeg documenten toe die uw sollicitatie sterker maken.
+              {{ $t("jobApplication.extraExplanation") }}
             </p>
             <template v-if="nextIndex === 2" #actions>
               <div class="mt-3">
-                <PrimaryButton label="Plan afronden" @click="finishPlan" />
+                <PrimaryButton :label="$t('jobApplication.finish')" @click="finishPlan" />
               </div>
             </template>
           </StepCard>
@@ -365,9 +366,9 @@ export default defineComponent({
         @click="archivePlan"
       >
         <IconDisplay name="archive" class="size-5" />
-        Plan archiveren
+        {{ $t("plans.archivePlan") }}
       </button>
-      <PrimaryButton label="Plan delen" icon="share" @click="isShareSheetOpen = true" />
+      <PrimaryButton :label="$t('plans.share')" icon="share" @click="isShareSheetOpen = true" />
     </div>
 
     <!-- The vault drawer: open while vaultStep is a step number (1 to 3) -->

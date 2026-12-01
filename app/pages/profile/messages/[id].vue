@@ -11,9 +11,11 @@
 definePageMeta({ bottomNav: true, backTo: "/profile/messages" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Bericht" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.message") });
   },
   computed: {
     // The message of this address: /profile/messages/1 gives the message with id "1". Undefined when it does not exist
@@ -28,10 +30,10 @@ export default defineComponent({
   <div class="flex flex-1 flex-col">
     <!-- One root element (Vue rule): it fills the height (flex-1), so the button below can sit at the bottom -->
     <div v-if="message" class="flex flex-1 flex-col gap-6 py-4">
-      <PageHeader title="Bericht" :subtitle="message.subject" />
+      <PageHeader :title="$t('pageTitles.message')" :subtitle="message.subject" />
 
       <section class="flex flex-col gap-2" aria-labelledby="related-plan-title">
-        <h2 id="related-plan-title" class="text-base leading-5 font-semibold text-navy">Gerelateerd plan</h2>
+        <h2 id="related-plan-title" class="text-base leading-5 font-semibold text-navy">{{ $t("messages.relatedPlan") }}</h2>
         <ProfileRelatedPlanCard
           :title="message.relatedPlan.title"
           :icon="message.relatedPlan.icon"
@@ -69,20 +71,20 @@ export default defineComponent({
           class="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue px-6 py-2 text-sm font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         >
           <IconDisplay name="share" class="size-5" />
-          Beantwoorden
-          <span class="sr-only">(binnenkort beschikbaar)</span>
+          {{ $t("messages.reply") }}
+          <span class="sr-only">{{ $t("common.comingSoon") }}</span>
         </button>
       </div>
     </div>
 
     <!-- An address with an unknown id, for example /profile/messages/99 -->
     <div v-else class="flex flex-1 flex-col gap-6 py-4">
-      <PageHeader title="Bericht" subtitle="Dit bericht bestaat niet (meer)" />
+      <PageHeader :title="$t('pageTitles.message')" :subtitle="$t('messages.notFound')" />
       <NuxtLink
         to="/profile/messages"
         class="flex min-h-11 items-center justify-center rounded-xl border border-sand bg-white px-4 py-2 text-sm font-normal text-blue focus-visible:outline-2 focus-visible:outline-blue"
       >
-        Naar mijn berichten
+        {{ $t("messages.backToMessages") }}
       </NuxtLink>
     </div>
   </div>

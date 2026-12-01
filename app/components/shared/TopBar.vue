@@ -36,12 +36,18 @@ export default defineComponent({
     // Called when the user taps the back button
     goBack() {
       // On the home screen there is no page above it: ask if the user wants to close the app
+      // ("App sluiten?" can be turned off in Instellingen, $settings: then the app closes straight away)
       if (this.$route.path === "/home") {
-        this.isClosePopupOpen = true;
+        if (this.$settings.state.confirmCloseApp) {
+          this.isClosePopupOpen = true;
+        } else {
+          this.closeApp();
+        }
         return;
       }
       // The page has changes that are not saved yet ($unsavedChanges, app/plugins/unsaved-changes.ts): ask first
-      if (this.$unsavedChanges.state.hasChanges) {
+      // ("Wijzigingen niet opgeslagen" can be turned off in Instellingen: then it goes back straight away)
+      if (this.$unsavedChanges.state.hasChanges && this.$settings.state.warnUnsaved) {
         this.isUnsavedPopupOpen = true;
         return;
       }
@@ -72,7 +78,7 @@ export default defineComponent({
     <!-- The circle looks 32px (size-8), but before:-inset-1.5 makes the tappable area 44px (the skill's minimum) -->
     <button
       type="button"
-      aria-label="Terug"
+      :aria-label="$t('common.back')"
       class="relative flex size-8 items-center justify-center rounded-full border border-sand bg-white text-blue before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
       @click="goBack"
     >
@@ -84,7 +90,7 @@ export default defineComponent({
          The logo itself is read as "Gear", aria-label tells screen readers where the link goes -->
     <NuxtLink
       to="/home"
-      aria-label="Gear, naar de startpagina"
+      :aria-label="$t('topBar.homeLink')"
       class="flex min-h-11 items-center rounded-xl focus-visible:outline-2 focus-visible:outline-blue"
     >
       <GearLogo />
@@ -94,7 +100,7 @@ export default defineComponent({
     <NuxtLink
       v-if="showAccountButton"
       to="/profile"
-      aria-label="Mijn profiel"
+      :aria-label="$t('topBar.profile')"
       class="relative flex size-8 items-center justify-center rounded-full bg-blue text-xs font-semibold text-white before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
     >
       <span aria-hidden="true">{{ userInitials }}</span>
@@ -105,18 +111,18 @@ export default defineComponent({
     <!-- Asked by the back button when the page has unsaved changes. "Doorgaan" leaves the page without saving -->
     <ConfirmPopup
       :open="isUnsavedPopupOpen"
-      title="Wijzigingen niet opgeslagen"
-      message="Als u nu teruggaat, worden uw wijzigingen niet opgeslagen. Wilt u doorgaan?"
-      confirm-label="Doorgaan"
+      :title="$t('topBar.unsavedTitle')"
+      :message="$t('topBar.unsavedMessage')"
+      :confirm-label="$t('topBar.unsavedConfirm')"
       @close="isUnsavedPopupOpen = false"
       @confirm="leavePage"
     />
     <!-- Asked by the back button on the home screen -->
     <ConfirmPopup
       :open="isClosePopupOpen"
-      title="App sluiten?"
-      message="Wilt u Gear sluiten? U komt dan terug op het startscherm."
-      confirm-label="Sluiten"
+      :title="$t('topBar.closeTitle')"
+      :message="$t('topBar.closeMessage')"
+      :confirm-label="$t('topBar.closeConfirm')"
       @close="isClosePopupOpen = false"
       @confirm="closeApp"
     />
