@@ -195,7 +195,8 @@ export default defineComponent({
         class="-mx-1 mt-4 min-h-0 flex-1 overflow-y-auto px-1 pt-1 pb-16 [scrollbar-width:none]"
         :class="isListScrollable ? 'touch-pan-y' : 'touch-none'"
       >
-        <ul class="flex flex-col gap-3">
+        <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping -->
+        <MovingList class="flex flex-col gap-3">
           <li v-for="document in filteredDocuments" :key="document.id">
             <VaultPickerRow
               :title="document.title"
@@ -205,7 +206,7 @@ export default defineComponent({
               @toggle="toggleDocument(document)"
             />
           </li>
-        </ul>
+        </MovingList>
         <!-- Shown when the search and filter find nothing. role="status": screen readers announce it -->
         <p v-if="filteredDocuments.length === 0" role="status" class="text-sm font-normal text-grey">Geen documenten gevonden.</p>
       </div>

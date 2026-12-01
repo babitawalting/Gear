@@ -64,7 +64,8 @@ export default defineComponent({
     <SearchBar v-model="search" placeholder="Zoek in mijn kluis..." />
     <FilterBar v-model="filter" v-model:sort="sort" :filters="filters" :sort-options="sortOptions" />
 
-    <ul v-if="filteredDocuments.length > 0" class="flex flex-col gap-4">
+    <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping -->
+    <MovingList v-if="filteredDocuments.length > 0" class="flex flex-col gap-4">
       <li v-for="document in filteredDocuments" :key="document.id">
         <VaultDocumentCard
           :title="document.title"
@@ -73,7 +74,7 @@ export default defineComponent({
           :to="`/vault/${document.id}`"
         />
       </li>
-    </ul>
+    </MovingList>
     <!-- role="status" makes screen readers announce this when the list becomes empty -->
     <p v-else role="status" class="text-sm font-normal text-grey">Geen documenten gevonden</p>
 
