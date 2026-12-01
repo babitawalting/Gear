@@ -2,6 +2,11 @@
      The screen that opens after "education" was chosen in the category sheet.
      The file name is the route: this page is at /education-plan-flow/choose-plan (Nuxt file-based routing). -->
 <script lang="ts">
+// definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
+// backTo: this is a step of setting up a new plan, so the back button leaves the setup and goes to the plans overview.
+// When something was chosen or filled in, it first asks if the user wants to leave without saving (see hasUnsavedChanges)
+definePageMeta({ backTo: "/plans-overview" });
+
 export default defineComponent({
   // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
   setup() {
@@ -16,6 +21,22 @@ export default defineComponent({
       // The chosen option. With only one option it is chosen right away
       selectedOption: "diploma-description",
     };
+  },
+  computed: {
+    // Nothing is chosen by the user yet: the only plan type is already selected for them
+    hasUnsavedChanges(): boolean {
+      return false;
+    },
+  },
+  watch: {
+    // Tells the back button (TopBar) if this page has unsaved changes ($unsavedChanges, app/plugins/unsaved-changes.ts).
+    // immediate: true runs it once right away when the page opens, and then every time the value changes
+    hasUnsavedChanges: {
+      handler(hasChanges: boolean) {
+        this.$unsavedChanges.set(hasChanges);
+      },
+      immediate: true,
+    },
   },
   methods: {
     // Called when the user presses "Volgende". Only the diploma description plan exists, so it goes to the choice of the diploma

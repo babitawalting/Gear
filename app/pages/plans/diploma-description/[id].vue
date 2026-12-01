@@ -36,7 +36,6 @@ export default defineComponent({
       isCancelled: false,
       // True while the share sheet is shown, and while the "Plan gedeeld" message is shown
       isShareSheetOpen: false,
-      isToastOpen: false,
       // Sample data for now: the people the user recently shared a plan with
       contacts: [
         { id: "1", name: "Anna Jansen", organisation: "Fontys" },
@@ -189,11 +188,12 @@ export default defineComponent({
       this.openStep = 2;
     },
     // "Niet nodig" in step 1: the plan is cancelled. It is saved right away (the watcher would only save after the page is gone),
-    // then we go to the plan overview. ?cancelled=... in the address tells the overview to show the message
+    // then we go to the plan overview with a short message at the top ($toast, app/plugins/toast.ts)
     cancelPlan() {
       this.isCancelled = true;
       saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
-      navigateTo({ path: "/plans-overview", query: { cancelled: this.planTitle } });
+      this.$toast.show({ title: "Plan geannuleerd", message: `Het plan "${this.planTitle}" is niet nodig en is geannuleerd.` });
+      navigateTo("/plans-overview");
     },
     // Called by the pencil ("Verwijderen") of a piece of evidence: takes the document out of that step
     removeEvidence(step: number, id: string) {
@@ -228,10 +228,15 @@ export default defineComponent({
     },
     // Called by the share sheet with the ids of the chosen people. Sharing is not saved anywhere yet,
     // so we only close the sheet, remember that the plan is shared and show the "Plan gedeeld" message
+    // "Plan delen" in the share drawer: the plan is shared, the user goes to the plans overview and a short message
+    // at the top confirms it ($toast, app/plugins/toast.ts). Tapping the message opens this plan again
     sharePlan() {
       this.isShareSheetOpen = false;
       this.isShared = true;
-      this.isToastOpen = true;
+      // Saved right away: the watcher would only save after the page is gone
+      saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
+      this.$toast.show({ title: "Plan gedeeld", message: `Het plan "${this.planTitle}" is gedeeld.`, to: this.$route.path });
+      navigateTo("/plans-overview");
     },
     // Called by EditableTitle when the user saved a new title. The watcher on savedProgress saves it,
     // and the plan overview reads it from there, so the card shows the new title too
@@ -244,6 +249,8 @@ export default defineComponent({
       this.archivedAt = new Date().toISOString().slice(0, 10);
       // Saved right away: the watcher would only save after the page is gone
       saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
+      // The archive tab of the plans overview opens, with a short message at the top
+      this.$toast.show({ title: "Plan gearchiveerd", message: `Het plan "${this.planTitle}" staat nu in uw archief.` });
       navigateTo("/plans-overview?view=archive");
     },
   },
@@ -401,12 +408,6 @@ export default defineComponent({
       :contacts="contacts"
       @close="isShareSheetOpen = false"
       @share="sharePlan"
-    />
-    <SharePlanToast
-      :open="isToastOpen"
-      :plan-title="planTitle"
-      :to="$route.path"
-      @close="isToastOpen = false"
     />
   </div>
 </template>

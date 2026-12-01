@@ -7,7 +7,8 @@
 // bottomNav: show the navigation bar.
 // There is no backTo on purpose: the back button goes back in the browser history to the messages overview (see TopBar
 // and the comment in app/pages/profile/messages/index.vue)
-definePageMeta({ bottomNav: true });
+// backTo: a message is part of Berichten, so the back button goes to the messages overview
+definePageMeta({ bottomNav: true, backTo: "/profile/messages" });
 
 export default defineComponent({
   // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>

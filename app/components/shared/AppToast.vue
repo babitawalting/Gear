@@ -1,21 +1,20 @@
-<!-- app/components/share-plan/SharePlanToast.vue
-     A short message at the top of the screen, by default after a plan was shared: "Plan gedeeld".
-     The texts can be changed with `title` and `message`, for example for a cancelled plan.
-     - Tapping it opens the plan (when `to` is given). Without `to` there is no arrow and tapping only closes it.
+<!-- app/components/shared/AppToast.vue
+     The short message at the top of the screen that confirms what the user just did, for example "Plan gedeeld"
+     or "Document toegevoegd". There is one for the whole app: the layout shows it, and pages show a message with
+     this.$toast.show({ title, message, to }) (see app/plugins/toast.ts).
+     - Tapping it opens the page in `to` (when given). Without `to` there is no arrow and tapping only closes it.
      - It goes away by itself after 5 seconds, or when the user swipes it up off the screen.
-     Usage: <SharePlanToast :open="isToastOpen" plan-title="Rijbewijs BE" to="/plans/12" @close="isToastOpen = false" /> -->
+     Usage (in the layout): <AppToast :open="isOpen" title="Plan gedeeld" message='Het plan "Rijbewijs BE" is gedeeld.' to="/plans/12" @close="close" /> -->
 <script lang="ts">
 export default defineComponent({
   props: {
     // True when the message is shown. The parent decides when to show it
     open: { type: Boolean, default: false },
-    // The name of the plan, for example "Rijbewijs BE"
-    planTitle: { type: String, required: true },
     // The bold first line, in Dutch
-    title: { type: String, default: "Plan gedeeld" },
-    // The second line, in Dutch. Empty means the sentence about sharing: Het plan "Rijbewijs BE" is gedeeld.
+    title: { type: String, required: true },
+    // The second line, in Dutch
     message: { type: String, default: "" },
-    // The page of the plan, for example "/plans/12". Empty means there is nothing to open: no link and no arrow
+    // The page that opens when the message is tapped, for example "/plans/12". Empty means no link and no arrow
     to: { type: String, default: "" },
   },
   // "close": the message should go away (time is up, swiped away, or tapped)
@@ -30,18 +29,14 @@ export default defineComponent({
       dragStartY: 0,
       // How far the message is dragged up right now, in pixels (0 or less)
       dragOffset: 0,
-      // True when the user really dragged (not just tapped), so the tap doesn't open the plan
+      // True when the user really dragged (not just tapped), so the tap doesn't open the page
       wasDragged: false,
     };
   },
   computed: {
-    // A link to the plan when `to` is given, otherwise a plain box (resolveComponent finds NuxtLink by its name)
+    // A link when `to` is given, otherwise a plain box (resolveComponent finds NuxtLink by its name)
     wrapper() {
       return this.to !== "" ? resolveComponent("NuxtLink") : "div";
-    },
-    // The second line: the `message` from the parent, or the sentence about sharing
-    messageText(): string {
-      return this.message !== "" ? this.message : `Het plan "${this.planTitle}" is gedeeld.`;
     },
   },
   watch: {
@@ -95,7 +90,7 @@ export default defineComponent({
       if (this.dragOffset < -5 && !this.wasDragged) {
         this.wasDragged = true;
         // From now on, keep sending the moves to this element, also when the finger leaves it.
-        // Only done for a swipe: for a tap the click has to reach the link, so it can open the plan
+        // Only done for a swipe: for a tap the click has to reach the link, so it can open the page
         (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
       }
     },
@@ -111,7 +106,7 @@ export default defineComponent({
         this.startTimer();
       }
     },
-    // Runs before the link gets the click (.capture). After a swipe the click is stopped, so the plan doesn't open
+    // Runs before the link gets the click (.capture). After a swipe the click is stopped, so the page doesn't open
     blockClickAfterDrag(event: MouseEvent) {
       if (this.wasDragged) {
         event.preventDefault();
@@ -145,7 +140,7 @@ export default defineComponent({
       @pointercancel="endDrag"
       @click.capture="blockClickAfterDrag"
     >
-      <!-- The whole message is one link to the plan (a plain box without `to`). Tapping it also closes the message.
+      <!-- The whole message is one link (a plain box without `to`). Tapping it also closes the message.
            draggable="false": otherwise the browser starts dragging the link itself and the swipe stops -->
       <component
         :is="wrapper"
@@ -161,7 +156,7 @@ export default defineComponent({
 
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="text-sm leading-5 font-semibold text-navy">{{ title }}</span>
-          <span class="text-xs leading-4 font-normal text-grey">{{ messageText }}</span>
+          <span v-if="message" class="text-xs leading-4 font-normal text-grey">{{ message }}</span>
         </span>
 
         <IconDisplay v-if="to !== ''" name="chevron-right" class="size-4 shrink-0 text-blue" />

@@ -67,8 +67,10 @@ export default defineComponent({
 </script>
 
 <template>
-  <!-- The <label> wraps everything, so tapping anywhere in the row chooses it -->
+  <!-- The <label> wraps everything, so tapping anywhere in the row chooses it
+       data-press-target: this row gets the tap feedback, like a button (app/plugins/press-feedback.client.ts) -->
   <label
+    data-press-target
     class="flex w-full items-center gap-6 rounded-xl border py-2 pr-2 pl-5"
     :class="styles.row"
   >

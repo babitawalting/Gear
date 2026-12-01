@@ -9,28 +9,57 @@ export default defineComponent({
     // The initials of the logged-in user. Sample value for now, later this comes from the user's account
     userInitials: { type: String, default: "RS" },
   },
+  data() {
+    return {
+      // True while the popup "Wijzigingen niet opgeslagen" is shown (see goBack)
+      isUnsavedPopupOpen: false,
+      // True while the popup "App sluiten?" is shown (the back button on the home screen)
+      isClosePopupOpen: false,
+    };
+  },
   computed: {
     // Every page shows the account button, unless it sets definePageMeta({ accountButton: false }).
     // The profile page does this: the button opens the profile, so it is not needed on the profile itself (Figma "Profiel V3")
     showAccountButton(): boolean {
       return this.$route.meta.accountButton !== false;
     },
+    // The page the back button goes to. The app is built like a tree with the home screen at the root:
+    // every page names the page above it with definePageMeta({ backTo: "/vault" }).
+    // A page without backTo is directly under the home screen. So the button never goes to "the page you saw before",
+    // it always goes one level up, and in the end it always reaches the home screen
+    backTarget(): string {
+      const backTo = this.$route.meta.backTo;
+      return typeof backTo === "string" ? backTo : "/home";
+    },
   },
   methods: {
-    // Goes back to the page the user came from. When there is no such page (the user opened this address directly),
-    // it goes to the home page instead, so the button never does nothing.
-    // A page can choose a fixed page to go back to with definePageMeta({ backTo: "/plans-overview" }).
-    // The plan pages do this: right after a plan is created, back should go to the overview, not to the creation screens.
-    // window.history.state.back is filled in by Vue Router with the previous address of this website
+    // Called when the user taps the back button
     goBack() {
-      const backTo = this.$route.meta.backTo;
-      if (typeof backTo === "string") {
-        navigateTo(backTo);
-      } else if (window.history.state?.back) {
-        this.$router.back();
-      } else {
-        navigateTo("/home");
+      // On the home screen there is no page above it: ask if the user wants to close the app
+      if (this.$route.path === "/home") {
+        this.isClosePopupOpen = true;
+        return;
       }
+      // The page has changes that are not saved yet ($unsavedChanges, app/plugins/unsaved-changes.ts): ask first
+      if (this.$unsavedChanges.state.hasChanges) {
+        this.isUnsavedPopupOpen = true;
+        return;
+      }
+      this.leavePage();
+    },
+    // Goes one level up. replace: true replaces this page in the browser history instead of adding a new step,
+    // so the back button of the browser doesn't bounce between the two pages
+    leavePage() {
+      this.isUnsavedPopupOpen = false;
+      navigateTo(this.backTarget, { replace: true });
+    },
+    // "Sluiten" in the popup on the home screen. A website can only close a browser tab it opened itself,
+    // so window.close() often does nothing. Then we go to the start screen, which is how this prototype "closes":
+    // the user has to tap the start screen and type the PIN again
+    closeApp() {
+      this.isClosePopupOpen = false;
+      window.close();
+      navigateTo("/", { replace: true });
     },
   },
 });
@@ -72,5 +101,24 @@ export default defineComponent({
     </NuxtLink>
     <!-- Without the account button an empty space of the same size keeps the logo exactly in the middle -->
     <span v-else class="size-8" aria-hidden="true" />
+
+    <!-- Asked by the back button when the page has unsaved changes. "Doorgaan" leaves the page without saving -->
+    <ConfirmPopup
+      :open="isUnsavedPopupOpen"
+      title="Wijzigingen niet opgeslagen"
+      message="Als u nu teruggaat, worden uw wijzigingen niet opgeslagen. Wilt u doorgaan?"
+      confirm-label="Doorgaan"
+      @close="isUnsavedPopupOpen = false"
+      @confirm="leavePage"
+    />
+    <!-- Asked by the back button on the home screen -->
+    <ConfirmPopup
+      :open="isClosePopupOpen"
+      title="App sluiten?"
+      message="Wilt u Gear sluiten? U komt dan terug op het startscherm."
+      confirm-label="Sluiten"
+      @close="isClosePopupOpen = false"
+      @confirm="closeApp"
+    />
   </div>
 </template>

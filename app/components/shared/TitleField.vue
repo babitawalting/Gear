@@ -30,11 +30,22 @@ export default defineComponent({
       return this.draftTitle.trim() !== "";
     },
   },
+  watch: {
+    // While the user types a different title, the page has unsaved changes: the back button (TopBar) then asks first
+    // ($unsavedChanges, app/plugins/unsaved-changes.ts)
+    draftTitle(newTitle: string) {
+      this.$unsavedChanges.set(newTitle.trim() !== this.title);
+    },
+  },
   // mounted() runs when the field appears: the cursor is put in it, with the text selected
   mounted() {
     const input = this.$refs.titleInput as HTMLInputElement;
     input.focus();
     input.select();
+  },
+  // beforeUnmount() runs when the field goes away (the title was saved or the editing was cancelled): nothing is unsaved anymore
+  beforeUnmount() {
+    this.$unsavedChanges.set(false);
   },
   methods: {
     saveTitle() {

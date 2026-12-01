@@ -2,6 +2,11 @@
      The second screen of the "diploma description" plan: the user chooses the diploma they want a description for.
      The file name is the route: this page is at /education-plan-flow/diploma-description/choose-diploma (Nuxt file-based routing). -->
 <script lang="ts">
+// definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
+// backTo: this is a step of setting up a new plan, so the back button leaves the setup and goes to the plans overview.
+// When something was chosen or filled in, it first asks if the user wants to leave without saving (see hasUnsavedChanges)
+definePageMeta({ backTo: "/plans-overview" });
+
 export default defineComponent({
   // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
   setup() {
@@ -28,6 +33,22 @@ export default defineComponent({
       // True when the page is scrolled all the way down: then the button covers nothing, so the shade goes away
       isScrolledToBottom: false,
     };
+  },
+  computed: {
+    // True once the user chose a diploma
+    hasUnsavedChanges(): boolean {
+      return this.selectedDiploma !== "";
+    },
+  },
+  watch: {
+    // Tells the back button (TopBar) if this page has unsaved changes ($unsavedChanges, app/plugins/unsaved-changes.ts).
+    // immediate: true runs it once right away when the page opens, and then every time the value changes
+    hasUnsavedChanges: {
+      handler(hasChanges: boolean) {
+        this.$unsavedChanges.set(hasChanges);
+      },
+      immediate: true,
+    },
   },
   // mounted() runs once, when the page is on the screen. We start listening to scrolling and resizing
   mounted() {

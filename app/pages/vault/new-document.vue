@@ -5,7 +5,8 @@
 <script lang="ts">
 // definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
 // bottomNav: the navigation bar at the bottom is shown, as in the design.
-// backTo: the back button in the top bar goes to the vault
+// backTo: the back button in the top bar goes to the vault. When something was filled in, it first asks if the user
+// wants to leave without saving (see hasUnsavedChanges)
 definePageMeta({ bottomNav: true, backTo: "/vault" });
 
 export default defineComponent({
@@ -32,14 +33,30 @@ export default defineComponent({
     canAdd(): boolean {
       return this.title.trim() !== "";
     },
+    // True when the user typed a title or notes, or chose a file: then leaving would throw that away
+    hasUnsavedChanges(): boolean {
+      return this.title.trim() !== "" || this.notes.trim() !== "" || this.fileName !== "";
+    },
+  },
+  watch: {
+    // Tells the back button (TopBar) if this page has unsaved changes ($unsavedChanges, app/plugins/unsaved-changes.ts).
+    // immediate: true runs it once right away when the page opens, and then every time the value changes
+    hasUnsavedChanges: {
+      handler(hasChanges: boolean) {
+        this.$unsavedChanges.set(hasChanges);
+      },
+      immediate: true,
+    },
   },
   methods: {
-    // Saves the document in the vault (addVaultDocument is in app/utils/vaultDocuments.ts) and goes back to the vault
+    // Saves the document in the vault (addVaultDocument is in app/utils/vaultDocuments.ts) and goes back to the vault,
+    // with a short message at the top ($toast, app/plugins/toast.ts). Tapping the message opens the new document
     addDocument() {
       if (!this.canAdd) return;
+      // Date.now() is the number of milliseconds since 1970, so every new document gets its own id
+      const id = `document-${Date.now()}`;
       addVaultDocument({
-        // Date.now() is the number of milliseconds since 1970, so every new document gets its own id
-        id: `document-${Date.now()}`,
+        id,
         title: this.title.trim(),
         category: this.category,
         // Today, written as "2026-11-26"
@@ -47,6 +64,7 @@ export default defineComponent({
         notes: this.notes,
         fileName: this.fileName,
       });
+      this.$toast.show({ title: "Document toegevoegd", message: `"${this.title.trim()}" staat nu in uw kluis.`, to: `/vault/${id}` });
       navigateTo("/vault");
     },
   },

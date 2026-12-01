@@ -30,8 +30,10 @@ export default defineComponent({
   <!-- The <label> wraps everything, so tapping anywhere in the row chooses the person.
        focus-within shows the focus outline on the whole row when the hidden checkbox has keyboard focus.
        relative keeps the hidden checkbox (sr-only is position: absolute) inside this row,
-       otherwise it ends up below the sheet and makes the whole sheet scrollable -->
+       otherwise it ends up below the sheet and makes the whole sheet scrollable
+       data-press-target: this row gets the tap feedback, like a button (app/plugins/press-feedback.client.ts) -->
   <label
+    data-press-target
     class="relative flex min-h-11 w-full items-center gap-4 rounded-xl border px-3 py-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue"
     :class="isSelected ? 'border-blue bg-blue' : 'border-sand bg-white'"
   >

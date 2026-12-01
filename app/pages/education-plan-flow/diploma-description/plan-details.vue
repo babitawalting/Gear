@@ -2,6 +2,11 @@
      The second screen of the "diploma description" plan: the user fills in the details of the plan.
      The file name is the route: this page is at /education-plan-flow/diploma-description/plan-details (Nuxt file-based routing). -->
 <script lang="ts">
+// definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
+// backTo: this is a step of setting up a new plan, so the back button leaves the setup and goes to the plans overview.
+// When something was chosen or filled in, it first asks if the user wants to leave without saving (see hasUnsavedChanges)
+definePageMeta({ backTo: "/plans-overview" });
+
 export default defineComponent({
   // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
   setup() {
@@ -21,12 +26,31 @@ export default defineComponent({
       endDate: "",
     };
   },
+  computed: {
+    // Always true: the user already chose a diploma on the step before, and leaving now throws that away
+    hasUnsavedChanges(): boolean {
+      return true;
+    },
+  },
+  watch: {
+    // Tells the back button (TopBar) if this page has unsaved changes ($unsavedChanges, app/plugins/unsaved-changes.ts).
+    // immediate: true runs it once right away when the page opens, and then every time the value changes
+    hasUnsavedChanges: {
+      handler(hasChanges: boolean) {
+        this.$unsavedChanges.set(hasChanges);
+      },
+      immediate: true,
+    },
+  },
   methods: {
-    // Called when the user presses "Volgende": starts a new plan with this title (0%, no evidence) and opens it.
+    // Called when the user presses "Volgende": starts a new plan with this title (0%, no evidence).
     // The plan does not exist in a database yet, so the id "5" is a sample (startDiplomaDescription is in app/utils)
     goToNextStep() {
       startDiplomaDescription("5", this.title.trim(), this.diploma);
-      navigateTo("/plans/diploma-description/5");
+      // The user goes to the plans overview, where the new plan is in the list. The short message at the top
+      // confirms it ($toast, app/plugins/toast.ts); tapping it opens the new plan
+      this.$toast.show({ title: "Plan aangemaakt", message: `Het plan "${this.title.trim()}" staat in uw overzicht.`, to: "/plans/diploma-description/5" });
+      navigateTo("/plans-overview");
     },
   },
 });

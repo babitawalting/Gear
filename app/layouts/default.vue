@@ -68,5 +68,14 @@ export default defineComponent({
     <Transition name="bar-fade">
       <BottomNav v-if="showBottomNav" />
     </Transition>
+    <!-- The short message at the top that confirms what the user just did. Pages show it with this.$toast.show(...)
+         (app/plugins/toast.ts). It is here in the layout, so it stays visible while the next page opens -->
+    <AppToast
+      :open="$toast.state.isOpen"
+      :title="$toast.state.title"
+      :message="$toast.state.message"
+      :to="$toast.state.to"
+      @close="$toast.close()"
+    />
   </div>
 </template>
