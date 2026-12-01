@@ -6,14 +6,16 @@
 // definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
 // bottomNav: show the navigation bar. None of its items is active here, because /profile is not one of its pages.
 // accountButton: false hides the RS button in the top bar, because that button opens this page (Figma shows no button here).
-// There is no backTo: the back button goes back to the page the user came from (the home screen), see TopBar.
-// The two message pages don't use backTo either, so back always follows the path the user took.
+// There is no backTo: the profile is directly under the home screen, so the back button goes home (see TopBar).
+// Its own pages (Berichten, Instellingen, ...) set backTo: "/profile".
 definePageMeta({ bottomNav: true, accountButton: false });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Profiel" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.profile") });
   },
   data() {
     return {
@@ -22,17 +24,17 @@ export default defineComponent({
       // The cards under the profile card. Only Berichten has a page now. The other pages are built later:
       // their cards are already shown as in Figma, but can't be tapped until the page exists (see isPageAvailable)
       menuItems: [
-        { to: "/profile/messages", icon: "bell", title: "Berichten", description: "Bekijk uw berichten" },
-        { to: "/profile/information", icon: "user", title: "Profielinformatie", description: "Beheer uw gegevens" },
-        { to: "/profile/settings", icon: "gear", title: "Instellingen", description: "Beheer algemene app voorkeuren" },
-        { to: "/profile/contact", icon: "envelope", title: "Contact", description: "Bij vragen en hulp over Gear" },
+        { to: "/profile/messages", icon: "bell", titleKey: "profile.messages", descriptionKey: "profile.messagesText" },
+        { to: "/profile/information", icon: "user", titleKey: "profile.information", descriptionKey: "profile.informationText" },
+        { to: "/profile/settings", icon: "gear", titleKey: "profile.settings", descriptionKey: "profile.settingsText" },
+        { to: "/profile/contact", icon: "envelope", titleKey: "profile.contact", descriptionKey: "profile.contactText" },
       ],
     };
   },
   computed: {
     // The page title, for example "Ravi’s profiel"
     pageTitle(): string {
-      return `${this.user.firstName}’s profiel`;
+      return this.$t("profile.pageTitle", { name: this.user.firstName });
     },
     // True when there are unread messages: then the bell on "Berichten" gets a red dot (static example data for now)
     hasUnreadMessages(): boolean {
@@ -52,7 +54,7 @@ export default defineComponent({
 
 <template>
   <div class="flex flex-1 flex-col gap-6 py-4">
-    <PageHeader :title="pageTitle" subtitle="Beheer uw gegevens en instellingen" />
+    <PageHeader :title="pageTitle" :subtitle="$t('profile.subtitle')" />
 
     <ProfileUserCard :name="user.fullName" :initials="user.initials" />
 
@@ -64,13 +66,13 @@ export default defineComponent({
           <BannerArrow
             :to="item.to"
             :icon="item.icon"
-            :title="item.title"
-            :description="item.description"
+            :title="$t(item.titleKey)"
+            :description="$t(item.descriptionKey)"
             :has-notification="item.to === '/profile/messages' && hasUnreadMessages"
           />
         </div>
         <!-- inert also hides the card from screen readers, so they hear this sentence instead -->
-        <p v-if="!isPageAvailable(item.to)" class="sr-only">{{ item.title }} is binnenkort beschikbaar.</p>
+        <p v-if="!isPageAvailable(item.to)" class="sr-only">{{ $t("common.pageComingSoon", { page: $t(item.titleKey) }) }}</p>
       </li>
     </ul>
   </div>

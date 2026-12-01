@@ -6,9 +6,11 @@
 definePageMeta({ bottomNav: true });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Plannen" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.plans") });
   },
   data() {
     return {
@@ -16,8 +18,8 @@ export default defineComponent({
       view: "overview",
       // The two options of the switch: the value, the text and the icon of each
       viewOptions: [
-        { value: "overview", label: "Overzicht", icon: "file-lines" },
-        { value: "archive", label: "Archief", icon: "archive" },
+        { value: "overview", labelKey: "plans.overview", icon: "file-lines" },
+        { value: "archive", labelKey: "plans.archive", icon: "archive" },
       ],
       search: "",
       // True while the category sheet (the pop-up to start a new plan) is shown
@@ -71,7 +73,7 @@ export default defineComponent({
       archiveOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
       // $toast: the short message at the top (app/plugins/toast.ts)
-      this.$toast.show({ title: "Plan gearchiveerd", message: `Het plan "${this.selectedPlan.title}" staat nu in uw archief.` });
+      this.$toast.show({ title: this.$t("toasts.planArchived"), message: this.$t("toasts.planArchivedText", { title: this.selectedPlan.title }) });
     },
     // "Plan uit archief halen" in the options sheet (only for an archived plan). The plan moves back to the "Overzicht" view
     unarchiveSelectedPlan() {
@@ -79,7 +81,7 @@ export default defineComponent({
       if (!this.selectedPlan) return;
       unarchiveOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
-      this.$toast.show({ title: "Plan teruggezet", message: `Het plan "${this.selectedPlan.title}" staat weer in uw overzicht.` });
+      this.$toast.show({ title: this.$t("toasts.planRestored"), message: this.$t("toasts.planRestoredText", { title: this.selectedPlan.title }) });
     },
     // "Plan delen" in the options sheet: the options sheet closes and the share sheet opens
     startSharing() {
@@ -93,7 +95,7 @@ export default defineComponent({
       if (!this.selectedPlan) return;
       shareOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
-      this.$toast.show({ title: "Plan gedeeld", message: `Het plan "${this.selectedPlan.title}" is gedeeld.`, to: this.selectedPlan.to });
+      this.$toast.show({ title: this.$t("toasts.planShared"), message: this.$t("toasts.planSharedText", { title: this.selectedPlan.title }), to: this.selectedPlan.to });
     },
     // Called when the user chose a category and pressed "Plan starten"
     handleStartPlan(category: string) {
@@ -114,9 +116,9 @@ export default defineComponent({
 <template>
   <div class="flex flex-1 flex-col gap-4 py-4">
     <!-- The filters are made by other team members and go here later. The top bar and navigation bar come from the layout -->
-    <PageHeader title="Plannen" subtitle="Een overzicht van uw plannen" />
-    <ArchiveSwitch v-model="view" :options="viewOptions" label="Weergave plannen" />
-    <SearchBar v-model="search" placeholder="Zoek in mijn plannen" />
+    <PageHeader :title="$t('pageTitles.plans')" :subtitle="$t('plans.subtitle')" />
+    <ArchiveSwitch v-model="view" :options="viewOptions" :label="$t('plans.viewLabel')" />
+    <SearchBar v-model="search" :placeholder="$t('plans.search')" />
 
     <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping.
          Switching between Overzicht and Archief fades the old cards out and the new cards in -->
@@ -143,12 +145,12 @@ export default defineComponent({
       </li>
     </MovingList>
     <!-- role="status" makes screen readers announce this when the list becomes empty -->
-    <p v-else-if="hasLoadedPlans" role="status" class="text-sm font-normal text-grey">Geen plannen gevonden</p>
+    <p v-else-if="hasLoadedPlans" role="status" class="text-sm font-normal text-grey">{{ $t("plans.noPlans") }}</p>
 
     <!-- Sticks to the bottom right of the column, 24px above the navigation bar (--bottom-nav-space is set in the layout).
          It opens the category sheet to start a new plan -->
     <div class="sticky bottom-[calc(var(--bottom-nav-space)+24px)] mt-auto flex justify-end">
-      <AddButton label="Nieuw plan" @click="isCategorySheetOpen = true" />
+      <AddButton :label="$t('plans.newPlan')" @click="isCategorySheetOpen = true" />
     </div>
 
     <PlanCategorySheet

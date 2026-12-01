@@ -15,15 +15,15 @@ export default defineComponent({
     to: { type: String, required: true },
   },
   computed: {
-    // vaultCategoryIcon, vaultCategoryLabel and formatVaultDate come from app/utils/vaultDocuments.ts (auto-imported by Nuxt)
+    // vaultCategoryIcon, vaultCategoryLabelKey and formatVaultDate come from app/utils/vaultDocuments.ts (auto-imported by Nuxt)
     icon(): string {
       return vaultCategoryIcon(this.category);
     },
     categoryLabel(): string {
-      return vaultCategoryLabel(this.category);
+      return this.$t(vaultCategoryLabelKey(this.category));
     },
     formattedDate(): string {
-      return formatVaultDate(this.date);
+      return formatVaultDate(this.date, this.$settings.state.language);
     },
   },
 });
@@ -35,7 +35,7 @@ export default defineComponent({
     <!-- The category icon. The icon is decorative, so the category name is there for screen readers -->
     <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue">
       <IconDisplay :name="icon" class="size-5 text-white" />
-      <span class="sr-only">Categorie {{ categoryLabel }}</span>
+      <span class="sr-only">{{ $t("vault.categoryOf", { category: categoryLabel }) }}</span>
     </div>
 
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -53,7 +53,7 @@ export default defineComponent({
       <!-- <time> tells the browser and screen readers that this is a date -->
       <p class="flex items-center gap-1 text-xs leading-4 font-normal text-grey">
         <IconDisplay name="calendar" class="size-3.5 text-navy" />
-        <span class="sr-only">Toegevoegd op</span>
+        <span class="sr-only">{{ $t("vault.addedOn") }}</span>
         <time :datetime="date">{{ formattedDate }}</time>
       </p>
     </div>

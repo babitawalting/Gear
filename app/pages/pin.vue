@@ -15,9 +15,11 @@
 definePageMeta({ topBar: false, bubbleBackground: "pin" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Pincode" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.pin") });
   },
   data() {
     return {
@@ -97,7 +99,7 @@ export default defineComponent({
 
     <!-- The design has a centered title without subtext. PageHeader is left aligned and needs a subtitle,
          so this page writes its own <h1>, with the same font size, weight and color as the PageHeader title -->
-    <h1 class="mt-16 text-center short:mt-8 text-[32px] leading-9 font-semibold text-navy">Vul uw pincode in</h1>
+    <h1 class="mt-16 text-center short:mt-8 text-[32px] leading-9 font-semibold text-navy">{{ $t("pin.title") }}</h1>
 
     <!-- The dots get the number of digits typed. When pincode changes, Vue updates the dots automatically.
          has-error turns them red and makes them shake after a wrong PIN -->

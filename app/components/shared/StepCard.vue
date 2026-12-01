@@ -33,7 +33,7 @@ export default defineComponent({
     // False hides the vault button, for a step where the user does not add documents from the vault
     canAddEvidence: { type: Boolean, default: true },
     // The text on the vault button, in Dutch
-    evidenceLabel: { type: String, default: "Bewijs toevoegen uit kluis" },
+    evidenceLabel: { type: String, default: "" },
   },
   // "toggle": the header was tapped (the page then opens or closes this step)
   // "add-evidence": the vault button was tapped
@@ -93,7 +93,7 @@ export default defineComponent({
         @click="$emit('add-evidence')"
       >
         <IconDisplay name="plus" class="size-4" />
-        {{ evidenceLabel }}
+        {{ evidenceLabel || $t("steps.addEvidence") }}
       </button>
 
       <!-- Room for buttons under the vault button, for example "Volgende stap". Only shown when the page fills it -->

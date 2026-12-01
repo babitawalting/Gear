@@ -18,10 +18,10 @@ export default defineComponent({
     };
   },
   computed: {
-    // getGreeting comes from app/utils/greeting.ts (auto-imported by Nuxt).
+    // getGreetingKey comes from app/utils/greeting.ts (auto-imported by Nuxt). $t turns the key into the text in the chosen language.
     // Because it is a computed value, Vue updates the text on the screen every time `now` changes
     greeting(): string {
-      return getGreeting(this.now);
+      return this.$t(getGreetingKey(this.now));
     },
   },
   // mounted runs once the greeting is on the screen in the browser: start refreshing the time every minute

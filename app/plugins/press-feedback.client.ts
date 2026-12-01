@@ -2,8 +2,9 @@
 // Visual feedback when the user taps a button, a link or a card anywhere in the app.
 // A plugin is code Nuxt runs once when the app starts. ".client" in the file name: only in the browser, not on the server.
 //
-// There are two versions, so the team can test them against each other. Which one is used is set in app/app.config.ts
-// (or with ?press=darken / ?press=shrink in the address, see there).
+// There are two versions, so the team can test them against each other. The user chooses one in Instellingen
+// ("Tikfeedback"). The standard choice is set in app/app.config.ts, and ?press=darken / ?press=shrink in the address
+// changes the setting too.
 // - "darken": the item gets a little darker for a moment, then goes back to its own color
 // - "shrink": the item shrinks a little and pops back, like a real button being pressed.
 //   It uses `transform`, which only changes how the item is drawn, not the space it takes,
@@ -22,28 +23,24 @@
 const darkenDuration = 220;
 const shrinkDuration = 260;
 
-// The key under which a choice from the address (?press=shrink) is remembered in the browser
-const storageKey = "gear-press-feedback";
 
 export default defineNuxtPlugin((nuxtApp) => {
   // The page change waits for this promise. A promise is JavaScript's way to say "this will be ready later".
   // When nothing is animating it is already finished, so page changes are not slowed down
   let runningAnimation: Promise<unknown> = Promise.resolve();
 
-  // Which version to use: a choice from the address (remembered in the browser), otherwise the one in app.config.ts
+  // Which version to use: "Tikfeedback" in Instellingen ($settings, app/plugins/settings.ts).
+  // ?press=shrink in the address changes that setting too (so the team can still switch by editing the address),
+  // and ?press=default puts it back to the value in app.config.ts
   function chosenVersion(): string {
-    try {
-      const fromAddress = new URLSearchParams(window.location.search).get("press");
-      if (fromAddress === "default") {
-        window.localStorage.removeItem(storageKey);
-      } else if (fromAddress) {
-        window.localStorage.setItem(storageKey, fromAddress);
-      }
-      return window.localStorage.getItem(storageKey) ?? useAppConfig().pressFeedback;
-    } catch {
-      // The browser storage can be blocked. Then we just use the setting in app.config.ts
-      return useAppConfig().pressFeedback;
+    const settings = nuxtApp.$settings.state;
+    const fromAddress = new URLSearchParams(window.location.search).get("press");
+    if (fromAddress === "default") {
+      settings.pressFeedback = useAppConfig().pressFeedback;
+    } else if (fromAddress === "darken" || fromAddress === "shrink" || fromAddress === "off") {
+      settings.pressFeedback = fromAddress;
     }
+    return settings.pressFeedback;
   }
 
   // Plays the feedback on one element and returns the animation, so the page change can wait for it.
@@ -52,7 +49,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   function playFeedback(element: HTMLElement, version: string): Animation | undefined {
     // People who turned on "reduce motion" on their phone or computer don't get the shrinking movement,
     // they get the darker color instead (that is not a movement)
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = prefersReducedMotion();
     if (version === "shrink" && !reduceMotion) {
       return element.animate(
         [

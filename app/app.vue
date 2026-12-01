@@ -1,8 +1,10 @@
 <script lang="ts">
 export default defineComponent({
-  // setup() is only used for Nuxt's useHead, which sets <html lang="nl"> once for the whole site
+  // setup() is only used for Nuxt's useHead, which sets <html lang="nl"> (or "en") for the whole site.
+  // lang is a function, so it follows the language chosen in Instellingen ($settings, app/plugins/settings.ts)
   setup() {
-    useHead({ htmlAttrs: { lang: "nl" } });
+    const { $settings } = useNuxtApp();
+    useHead({ htmlAttrs: { lang: () => $settings.state.language } });
   },
 });
 </script>

@@ -5,15 +5,15 @@
      With `sort-options` the row starts with a "Sorteren" button that opens a small menu (FilterSortMenu).
      Sorting and filtering are separate, so the user can choose a category and an order at the same time.
      Usage: <FilterBar v-model="filter" v-model:sort="sort" :sort-options="sortOptions" :filters="[
-              { value: 'career', label: 'Carrière', icon: 'industry' },
-              { value: 'education', label: 'Educatie', icon: 'school' },
-              { value: 'personal', label: 'Persoonlijk', icon: 'id-card' },
+              { value: 'career', labelKey: 'categories.career', icon: 'industry' },
+              { value: 'education', labelKey: 'categories.education', icon: 'school' },
+              { value: 'personal', labelKey: 'categories.personal', icon: 'id-card' },
             ]" /> -->
 <script lang="ts">
 // The shape of one filter, so TypeScript knows which fields a filter has
 interface Filter {
   value: string;
-  label: string;
+  labelKey: string;
   icon: string;
 }
 
@@ -21,7 +21,7 @@ export default defineComponent({
   props: {
     // The chosen filter. With v-model the parent passes this in as `modelValue`. Empty means no filter is chosen
     modelValue: { type: String, default: "" },
-    // The buttons to show. `label` is in Dutch, `icon` is a name from app/utils/icons.ts. Can be empty (only "Sorteren")
+    // The buttons to show. `labelKey` is the key of the text in app/locales (shown with $t), `icon` is a name from app/utils/icons.ts. Can be empty (only "Sorteren")
     filters: { type: Array as PropType<Filter[]>, default: () => [] },
     // The chosen sort option, for example "newest". With v-model:sort the parent passes this in
     sort: { type: String, default: "" },
@@ -75,7 +75,7 @@ export default defineComponent({
         <!-- The icon follows the color of the button: blue, or white when chosen -->
         <IconDisplay :name="filter.icon" class="size-6" />
         <!-- The label is navy (the "black" of our colors), or white when chosen so it stays readable on blue -->
-        <span :class="isActive(filter) ? 'text-white' : 'text-navy'">{{ filter.label }}</span>
+        <span :class="isActive(filter) ? 'text-white' : 'text-navy'">{{ $t(filter.labelKey) }}</span>
       </button>
     </div>
   </div>

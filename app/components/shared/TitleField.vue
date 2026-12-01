@@ -82,7 +82,7 @@ export default defineComponent({
          The button looks 32px (size-8), but before:-inset-1.5 makes the tappable area 44px (the skill's minimum) -->
     <button
       type="submit"
-      aria-label="Titel opslaan"
+      :aria-label="$t('title.save')"
       :disabled="!canSave"
       class="relative flex size-8 shrink-0 items-center justify-center rounded-xl before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-blue"
       :class="canSave ? 'text-blue' : 'text-grey'"
@@ -92,7 +92,7 @@ export default defineComponent({
     <!-- Cancel: a grey cross, like the grey text of a Cancel button -->
     <button
       type="button"
-      aria-label="Bewerken annuleren"
+      :aria-label="$t('common.cancelEditing')"
       class="relative flex size-8 shrink-0 items-center justify-center rounded-xl text-grey before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-blue"
       @click="$emit('cancel')"
     >

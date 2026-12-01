@@ -9,9 +9,11 @@
 definePageMeta({ bottomNav: true });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Mijn kluis" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.vault") });
   },
   data() {
     return {
@@ -44,6 +46,8 @@ export default defineComponent({
   // mounted() runs once, when the page is on the screen. The browser storage does not exist on the server,
   // so the documents can only be loaded here
   mounted() {
+    // The order the vault opens with: "Standaardvolgorde kluis" in Instellingen ($settings, app/plugins/settings.ts)
+    this.sort = this.$settings.state.vaultSort;
     this.documents = loadVaultDocuments();
   },
   methods: {
@@ -60,8 +64,8 @@ export default defineComponent({
 
 <template>
   <div class="flex flex-1 flex-col gap-4 py-4">
-    <PageHeader title="Mijn kluis" subtitle="Beheer al uw belangrijke documenten" />
-    <SearchBar v-model="search" placeholder="Zoek in mijn kluis..." />
+    <PageHeader :title="$t('pageTitles.vault')" :subtitle="$t('vault.subtitle')" />
+    <SearchBar v-model="search" :placeholder="$t('vault.search')" />
     <FilterBar v-model="filter" v-model:sort="sort" :filters="filters" :sort-options="sortOptions" />
 
     <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping -->
@@ -76,11 +80,11 @@ export default defineComponent({
       </li>
     </MovingList>
     <!-- role="status" makes screen readers announce this when the list becomes empty -->
-    <p v-else role="status" class="text-sm font-normal text-grey">Geen documenten gevonden</p>
+    <p v-else role="status" class="text-sm font-normal text-grey">{{ $t("vault.noDocuments") }}</p>
 
     <!-- Sticks to the bottom right of the column, 24px above the navigation bar (--bottom-nav-space is set in the layout) -->
     <div class="sticky bottom-[calc(var(--bottom-nav-space)+24px)] mt-auto flex justify-end">
-      <AddButton label="Nieuw document" @click="isCategorySheetOpen = true" />
+      <AddButton :label="$t('pageTitles.newDocument')" @click="isCategorySheetOpen = true" />
     </div>
 
     <VaultCategorySheet

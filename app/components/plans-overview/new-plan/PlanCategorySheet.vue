@@ -35,16 +35,16 @@ export default defineComponent({
 </script>
 
 <template>
-  <BottomSheet :open="open" title="Categorie" subtitle="Onder welke categorie valt het nieuwe plan?" @close="$emit('close')">
-    <div role="radiogroup" aria-label="Categorie" class="flex flex-col gap-4">
-      <PlanCategorySheetRow v-model="category" name="category" value="education" label="Educatie" icon="school" />
-      <PlanCategorySheetRow v-model="category" name="category" value="career" label="Carrière" icon="industry" />
-      <PlanCategorySheetRow v-model="category" name="category" value="personal" label="Persoonlijk" icon="id-card" />
+  <BottomSheet :open="open" :title="$t('common.category')" :subtitle="$t('newPlan.categoryQuestion')" @close="$emit('close')">
+    <div role="radiogroup" :aria-label="$t('common.category')" class="flex flex-col gap-4">
+      <PlanCategorySheetRow v-model="category" name="category" value="education" :label="$t('categories.education')" icon="school" />
+      <PlanCategorySheetRow v-model="category" name="category" value="career" :label="$t('categories.career')" icon="industry" />
+      <PlanCategorySheetRow v-model="category" name="category" value="personal" :label="$t('categories.personal')" icon="id-card" />
     </div>
 
     <!-- "Plan starten" is Disabled (grey) until a category is chosen -->
     <template #footer>
-      <PrimaryButton label="Plan starten" :disabled="category === ''" @click="handleStart" />
+      <PrimaryButton :label="$t('newPlan.start')" :disabled="category === ''" @click="handleStart" />
     </template>
   </BottomSheet>
 </template>

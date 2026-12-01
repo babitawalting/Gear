@@ -10,9 +10,11 @@
 definePageMeta({ bottomNav: true, backTo: "/vault" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Document" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.document") });
   },
   data() {
     return {
@@ -34,12 +36,12 @@ export default defineComponent({
     },
     // The text in the popup "Document verwijderen?"
     deleteMessage(): string {
-      return `"${this.document?.title ?? ""}" wordt uit uw kluis en uit uw plannen gehaald. Dit kunt u niet ongedaan maken.`;
+      return this.$t("vault.deleteMessage", { title: this.document?.title ?? "" });
     },
     // The line under the title: the category and the date the document was added, for example "Carrière · 17 september 2026"
     subtitle(): string {
       if (!this.document) return "";
-      return `${vaultCategoryLabel(this.document.category)} · ${formatVaultDate(this.document.date)}`;
+      return `${this.$t(vaultCategoryLabelKey(this.document.category))} · ${formatVaultDate(this.document.date, this.$settings.state.language)}`;
     },
   },
   watch: {
@@ -73,6 +75,14 @@ export default defineComponent({
       updateVaultDocument(this.documentId, { title: newTitle });
       this.document = { ...this.document, title: newTitle };
     },
+    // "Verwijderen" under the document: asks first, unless "Vragen voor verwijderen" is off in Instellingen ($settings)
+    askToDelete() {
+      if (this.$settings.state.confirmDelete) {
+        this.isDeletePopupOpen = true;
+      } else {
+        this.deleteDocument();
+      }
+    },
     // The user confirmed "Verwijderen": the document is taken out of the vault and the user goes back to the vault,
     // with a short message at the top ($toast, app/plugins/toast.ts)
     deleteDocument() {
@@ -80,7 +90,7 @@ export default defineComponent({
       const title = this.document.title;
       deleteVaultDocument(this.documentId);
       this.isDeletePopupOpen = false;
-      this.$toast.show({ title: "Document verwijderd", message: `"${title}" is uit uw kluis gehaald.` });
+      this.$toast.show({ title: this.$t("toasts.documentDeleted"), message: this.$t("toasts.documentDeletedText", { title }) });
       navigateTo("/vault");
     },
   },
@@ -91,7 +101,7 @@ export default defineComponent({
   <div class="flex flex-1 flex-col gap-6 pt-4 pb-7">
     <template v-if="document">
       <!-- The title with the three dots: tapping the dots lets the user change the title (shared component) -->
-      <EditableTitle :title="document.title" :subtitle="subtitle" field-label="Naam van het document" @save="saveTitle" />
+      <EditableTitle :title="document.title" :subtitle="subtitle" :field-label="$t('vault.documentName')" @save="saveTitle" />
 
       <NotesField v-model="notes" />
 
@@ -105,19 +115,19 @@ export default defineComponent({
           type="button"
           aria-haspopup="dialog"
           class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sand bg-white px-4 py-2 text-sm font-normal text-blue focus-visible:outline-2 focus-visible:outline-blue"
-          @click="isDeletePopupOpen = true"
+          @click="askToDelete"
         >
           <IconDisplay name="xmark" class="size-5" />
-          Verwijderen
+          {{ $t("common.delete") }}
         </button>
       </div>
 
       <!-- The question "Document verwijderen?" in the middle of the screen (shared component) -->
       <ConfirmPopup
         :open="isDeletePopupOpen"
-        title="Document verwijderen?"
+        :title="$t('vault.deleteTitle')"
         :message="deleteMessage"
-        confirm-label="Verwijderen"
+        :confirm-label="$t('common.delete')"
         @close="isDeletePopupOpen = false"
         @confirm="deleteDocument"
       />
@@ -125,12 +135,12 @@ export default defineComponent({
 
     <!-- There is no document with this id (for example it was deleted) -->
     <template v-else-if="isLoaded">
-      <PageHeader title="Niet gevonden" subtitle="Dit document staat niet (meer) in uw kluis" />
+      <PageHeader :title="$t('vault.notFound')" :subtitle="$t('vault.notFoundText')" />
       <NuxtLink
         to="/vault"
         class="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue px-4 py-2 text-sm font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
       >
-        Naar mijn kluis
+        {{ $t("vault.backToVault") }}
       </NuxtLink>
     </template>
   </div>

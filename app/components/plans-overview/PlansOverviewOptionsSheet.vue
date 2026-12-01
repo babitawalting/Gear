@@ -22,21 +22,21 @@ export default defineComponent({
   computed: {
     // The grey line under the title, for example: Wat wilt u doen met "Rijbewijs BE"?
     subtitle(): string {
-      return `Wat wilt u doen met "${this.title}"?`;
+      return this.$t("plans.optionsQuestion", { title: this.title });
     },
   },
 });
 </script>
 
 <template>
-  <BottomSheet :open="open" title="Plan opties" :subtitle="subtitle" @close="$emit('close')">
+  <BottomSheet :open="open" :title="$t('plans.options')" :subtitle="subtitle" @close="$emit('close')">
     <!-- The options under each other, as wide as the drawer -->
     <div class="flex flex-col gap-4">
       <!-- An archived plan only has one option: take it out of the archive. It is the main action, so it is blue -->
-      <PrimaryButton v-if="isArchived" label="Plan uit archief halen" @click="$emit('unarchive')" />
+      <PrimaryButton v-if="isArchived" :label="$t('plans.unarchive')" @click="$emit('unarchive')" />
       <template v-else>
-        <PrimaryButton label="Plan delen" icon="share" @click="$emit('share')" />
-        <SecondaryButton label="Plan archiveren" icon="archive" @click="$emit('archive')" />
+        <PrimaryButton :label="$t('plans.share')" icon="share" @click="$emit('share')" />
+        <SecondaryButton :label="$t('plans.archivePlan')" icon="archive" @click="$emit('archive')" />
       </template>
     </div>
   </BottomSheet>

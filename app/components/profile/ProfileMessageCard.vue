@@ -45,7 +45,7 @@ export default defineComponent({
          The negative margins keep the 44px touch target inside the card -->
     <button
       type="button"
-      aria-label="Meer opties (binnenkort beschikbaar)"
+      :aria-label="`${$t('common.moreOptions')} ${$t('common.comingSoon')}`"
       aria-disabled="true"
       class="relative -my-1 -mr-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-grey focus-visible:outline-2 focus-visible:outline-blue"
     >

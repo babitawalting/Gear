@@ -11,7 +11,7 @@ export default defineComponent({
     // "small" (4px high bar of 100px, for the plan card) or "large" (12px high bar that fills the width)
     size: { type: String, default: "small" },
     // The text for screen readers, in Dutch, for example "Voortgang Rijbewijs BE"
-    label: { type: String, default: "Voortgang" },
+    label: { type: String, default: "" },
   },
   computed: {
     // Keeps the progress between 0 and 100, so the bar never breaks
@@ -43,7 +43,7 @@ export default defineComponent({
       :aria-valuenow="safeProgress"
       aria-valuemin="0"
       aria-valuemax="100"
-      :aria-label="label"
+      :aria-label="label || $t('progress.label')"
       class="rounded-full"
       :class="isLarge ? 'h-3 flex-1 bg-white' : 'h-1 w-25 bg-sand'"
     >

@@ -112,7 +112,8 @@ export default defineComponent({
     },
     // People who turned on "reduce motion" on their phone or computer get the drawer straight away
     prefersReducedMotion(): boolean {
-      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // prefersReducedMotion (app/utils/motion.ts): the system setting or "Minder beweging" in Instellingen
+      return prefersReducedMotion();
     },
     // Escape: the browser wants to close the dialog itself. We stop that (preventDefault) and ask the parent to close it,
     // so it slides out like with a swipe

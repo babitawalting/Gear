@@ -1,6 +1,6 @@
 // app/utils/greeting.ts
 // Helpers for the greeting on the home screen ("Goedemorgen", "Goedemiddag" or "Goedenavond").
-// Files in app/utils are auto-imported by Nuxt, so components can call getGreeting() without an import.
+// Files in app/utils are auto-imported by Nuxt, so components can call getGreetingKey() without an import.
 
 // The hour (0 to 23) in the Netherlands at the given moment.
 // The time zone "Europe/Amsterdam" is used on purpose, not the time zone of the user's phone or the server.
@@ -18,15 +18,15 @@ export function getAmsterdamHour(date: Date): number {
   return Number(hourPart?.value);
 }
 
-// The Dutch greeting for the given moment:
+// The key of the greeting for the given moment (show it with $t, see app/locales):
 // 00:00 to 11:59 Goedemorgen, 12:00 to 17:59 Goedemiddag, 18:00 to 23:59 Goedenavond
-export function getGreeting(date: Date): string {
+export function getGreetingKey(date: Date): string {
   const hour = getAmsterdamHour(date);
   if (hour < 12) {
-    return "Goedemorgen";
+    return "home.greetingMorning";
   }
   if (hour < 18) {
-    return "Goedemiddag";
+    return "home.greetingAfternoon";
   }
-  return "Goedenavond";
+  return "home.greetingEvening";
 }

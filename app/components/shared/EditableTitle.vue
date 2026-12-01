@@ -14,7 +14,8 @@ export default defineComponent({
     // The line under the title, for example "Sollicitatie"
     subtitle: { type: String, required: true },
     // The name of the text field for screen readers, in Dutch. The field has no visible label, because it sits in the place of the title
-    fieldLabel: { type: String, default: "Titel van het plan" },
+    // Empty: "Titel van het plan" in the chosen language
+    fieldLabel: { type: String, default: "" },
   },
   // "save": the user saved a new title, the value is the new title (without spaces at the start or end)
   emits: ["save"],
@@ -41,7 +42,7 @@ export default defineComponent({
       <!-- The negative margins keep the 44px tappable area from pushing the header -->
       <button
         type="button"
-        aria-label="Titel bewerken"
+        :aria-label="$t('title.edit')"
         class="-mt-1 -mr-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-grey focus-visible:outline-2 focus-visible:outline-blue"
         @click="isEditing = true"
       >
@@ -53,7 +54,7 @@ export default defineComponent({
     <div v-else class="flex flex-col">
       <!-- The page keeps its <h1> while editing, only for screen readers (sr-only) -->
       <h1 class="sr-only">{{ title }}</h1>
-      <TitleField :title="title" :field-label="fieldLabel" @save="saveTitle" @cancel="isEditing = false" />
+      <TitleField :title="title" :field-label="fieldLabel || $t('title.planTitle')" @save="saveTitle" @cancel="isEditing = false" />
       <!-- The subtext stays under the field, just like under the title -->
       <p class="mt-1 text-sm leading-5 font-normal text-grey">{{ subtitle }}</p>
     </div>

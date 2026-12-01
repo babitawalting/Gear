@@ -46,7 +46,7 @@ export default defineComponent({
     <!-- The delete key only has an icon, so it needs an aria-label to tell screen readers what it does -->
     <button
       type="button"
-      aria-label="Laatste cijfer verwijderen"
+      :aria-label="$t('pin.deleteLast')"
       class="flex size-17 items-center short:size-16 justify-center rounded-full border border-sand bg-white text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
       @click="$emit('delete')"
     >

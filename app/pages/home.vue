@@ -9,12 +9,16 @@
 definePageMeta({ bottomNav: true });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Home" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.home") });
   },
   data() {
     return {
+      // True while the "Snel verder" card is shown. Updated in mounted() from the settings
+      showQuickContinue: true,
       // The demo user of this prototype. Later the name comes from the user's account
       userFirstName: "Ravi",
       // The same addresses as the Kluis and Plannen items in BottomNav
@@ -30,6 +34,10 @@ export default defineComponent({
     isVaultAvailable(): boolean {
       return this.$router.resolve(this.vaultRoute).matched.length > 0;
     },
+  },
+  // mounted() runs once, when the page is on the screen in the browser: now the settings ($settings) are known
+  mounted() {
+    this.showQuickContinue = this.$settings.state.showQuickContinue;
   },
 });
 </script>
@@ -51,17 +59,19 @@ export default defineComponent({
       <!-- inert: while the vault page does not exist, the card looks the same but can't be tapped or focused.
            The BannerArrow component itself is not changed for this -->
       <div :inert="!isVaultAvailable">
-        <BannerArrow :to="vaultRoute" icon="unlock" title="Mijn kluis" description="Al uw documenten op één plek." />
+        <BannerArrow :to="vaultRoute" icon="unlock" :title="$t('home.vaultTitle')" :description="$t('home.vaultText')" />
       </div>
       <!-- inert also hides the card from screen readers, so they hear this sentence instead -->
-      <p v-if="!isVaultAvailable" class="sr-only">Mijn kluis is binnenkort beschikbaar.</p>
+      <p v-if="!isVaultAvailable" class="sr-only">{{ $t("home.vaultSoon") }}</p>
 
-      <BannerArrow :to="plansRoute" icon="file-lines" title="Mijn plannen" description="Werk aan uw volgende stap." />
+      <BannerArrow :to="plansRoute" icon="file-lines" :title="$t('home.plansTitle')" :description="$t('home.plansText')" />
     </div>
 
     <!-- Flexible empty space above Snel verder: at least 16px, at most 84px (max-h-21) as in Figma -->
     <div class="max-h-21 shrink-0 grow-7 basis-4" aria-hidden="true" />
 
-    <HomeQuickContinue />
+    <!-- "Snel verder" can be turned off in Instellingen ($settings). showQuickContinue is only read after the page
+         is on the screen (mounted), because the settings are only known in the browser -->
+    <HomeQuickContinue v-if="showQuickContinue" />
   </div>
 </template>

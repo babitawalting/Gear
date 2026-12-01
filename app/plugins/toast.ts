@@ -22,7 +22,7 @@ interface ToastContent {
   to?: string;
 }
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   // reactive() makes Vue watch this object: when show() changes it, the layout updates the message by itself
   const state = reactive({
     isOpen: false,
@@ -36,6 +36,8 @@ export default defineNuxtPlugin(() => {
     // Shows a message. When another message is still visible, it closes first and the new one comes in,
     // so its 5 seconds start again (nextTick waits until Vue has removed the old one)
     async show(content: ToastContent) {
+      // "Meldingen na acties" turned off in Instellingen ($settings, app/plugins/settings.ts): show nothing
+      if (!nuxtApp.$settings.state.showToasts) return;
       if (state.isOpen) {
         state.isOpen = false;
         await nextTick();

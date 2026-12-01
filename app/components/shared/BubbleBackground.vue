@@ -15,8 +15,8 @@
      - the two bubbles behind the gears  →  the big bubbles behind the keypad  →  the two shapes in the middle
      - the two bubbles at the bottom right  →  the bottom right of the PIN screen  →  the two shapes at the bottom
 
-     The light blues (#DEEEF9, #C7E0F5, #E8F3F9) are only used for these bubbles,
-     so they are written here instead of being added to the shared colors in main.css.
+     The colors are "light", "mid" and "soft": three pale versions of the accent color (--color-bubble-light, ... in
+     app/assets/css/main.css). They change with "Kleur van de app" in Instellingen.
      Usage (in the layout): <BubbleBackground mode="page" /> -->
 <script lang="ts">
 // One bubble: for every look ("start", "pin", "page") its shape, color and where it is placed from the top.
@@ -58,10 +58,12 @@ export default defineComponent({
     return {
       // The look the bubbles are flowing to (or have). The same as `mode`, but it only changes inside animateTo()
       targetMode: this.mode,
-      // The shapes and colors the bubbles had when the last animation started. The animation flows from these
+      // True once the background is on the screen in the browser. The settings are only known in the browser,
+      // so the server and the browser draw the same thing first (otherwise Vue warns about a "hydration mismatch")
+      isMounted: false,
+      // The shapes the bubbles had when the last animation started. The animation flows from these
       // to the shapes of targetMode, so starting a new animation halfway also looks smooth
       fromShapes: [] as string[],
-      fromColors: [] as string[],
       // 0 = at the start of the animation (fromShapes), 1 = finished (the shapes of targetMode)
       progress: 1,
       // The number of the running animation frame, so the animation can be stopped (0 = none running)
@@ -76,7 +78,7 @@ export default defineComponent({
             pin: pinTopLeft,
             page: "M448 86.5C448 162.991 403.171 264.5 319.5 264.5C79.5 191 -20.5 266.991 -20.5 190.5C-20.5 114.009 212.829 -52 296.5 -52C380.171 -52 448 10.0086 448 86.5Z",
           },
-          colors: { start: "#E8F3F9", pin: "#E8F3F9", page: "#DEEEF9" },
+          colors: { start: "light", pin: "light", page: "soft" },
           tops: { start: placeAtTop, pin: placeAtTop, page: placeAtTop },
         },
         {
@@ -87,7 +89,7 @@ export default defineComponent({
             pin: pinTopLeft,
             page: "M463.999 80C463.999 152.902 390.947 243 307 243C107.501 175 -49.5 269.5 1.50006 164C134.5 31 228.052 -52 311.999 -52C395.947 -52 463.999 7.09841 463.999 80Z",
           },
-          colors: { start: "#C7E0F5", pin: "#C7E0F5", page: "#C7E0F5" },
+          colors: { start: "mid", pin: "mid", page: "mid" },
           tops: { start: placeAtTop, pin: placeAtTop, page: placeAtTop },
         },
         {
@@ -98,7 +100,7 @@ export default defineComponent({
             pin: "M464.372 185.649C509.631 250.388 410.002 583.191 307.923 654.555C205.844 725.919 -44.7927 564.398 -90.0516 499.66C-135.31 434.921 -89.2484 324.589 12.8308 253.225C114.91 181.861 419.113 120.911 464.372 185.649Z",
             page: "M455.5 605.5C454.141 672.638 213.098 543 32.9489 580.5C-147.2 618 -77.7849 492.186 -77.7849 411C-77.7849 329.814 70.0984 304.5 172.33 304.5C398.205 343 415.283 475.5 455.5 605.5Z",
           },
-          colors: { start: "#E8F3F9", pin: "#E8F3F9", page: "#DEEEF9" },
+          colors: { start: "light", pin: "light", page: "soft" },
           tops: { start: placeAtTop, pin: placeAtTop, page: placeInMiddle },
         },
         {
@@ -109,7 +111,7 @@ export default defineComponent({
             pin: "M401.969 232.501C441.598 289.186 372.702 567.771 291.708 624.394C210.714 681.017 -1.14499 534.274 -40.7741 477.589C-80.4032 420.903 -46.8703 329.048 34.1237 272.425C115.118 215.802 362.34 175.815 401.969 232.501Z",
             page: "M448.163 562.942C533.771 698.5 152.5 475 32.1848 569.5C-71.2609 569.5 -61.4676 506.432 -61.4676 436.722C-61.4676 367.013 70.0798 322.5 173.525 322.5C322.91 322.5 414.839 498 448.163 562.942Z",
           },
-          colors: { start: "#C7E0F5", pin: "#C7E0F5", page: "#C7E0F5" },
+          colors: { start: "mid", pin: "mid", page: "mid" },
           tops: { start: placeAtTop, pin: placeAtTop, page: placeInMiddle },
         },
         {
@@ -120,7 +122,7 @@ export default defineComponent({
             pin: "M478 856.5C478 923.05 424.066 977 357.535 977C291.004 977 219 955.523 219 888.972C219 822.422 291.004 736 357.535 736C424.066 736 478 789.95 478 856.5Z",
             page: "M448 825C448 915.022 352.189 988 234 988C115.811 988 -118.5 929.522 -118.5 839.5C-118.5 839.5 115.811 662 234 662C352.189 662 448 734.978 448 825Z",
           },
-          colors: { start: "#E8F3F9", pin: "#E8F3F9", page: "#E8F3F9" },
+          colors: { start: "light", pin: "light", page: "light" },
           tops: { start: placeAtBottomOnTallScreens, pin: placeAtBottomOnTallScreens, page: placeAtBottom },
         },
         {
@@ -131,13 +133,18 @@ export default defineComponent({
             pin: "M478 860.021C478 916.416 427.841 962.133 365.967 962.133C304.094 962.133 241.085 944.585 241.085 888.19C241.085 831.795 304.094 757.909 365.967 757.909C427.841 757.909 478 803.626 478 860.021Z",
             page: "M465.816 935.721C543.882 1059.99 271.928 904.779 178.556 935.721C86.691 935.721 -30 909.99 -30 837.5C-30 765.01 175.135 683 267 683C358.865 683 477 793.5 465.816 935.721Z",
           },
-          colors: { start: "#C7E0F5", pin: "#C7E0F5", page: "#C7E0F5" },
+          colors: { start: "mid", pin: "mid", page: "mid" },
           tops: { start: placeAtBottomOnTallScreens, pin: placeAtBottomOnTallScreens, page: placeAtBottom },
         },
       ] as Bubble[],
     };
   },
   computed: {
+    // True when "Bewegende achtergrond" is turned off in Instellingen ($settings, app/plugins/settings.ts):
+    // the class "still-bubbles" stops the slow drift (see the <style> block)
+    stillBubbles(): boolean {
+      return this.isMounted && !this.$settings.state.movingBackground;
+    },
     // Where the drawing sits from left to right. The start screen and the other pages keep the 402px drawing centered,
     // the PIN screen starts it at the left edge, as in Figma. On a 402px screen this is the same.
     // On other screens the drawing slides along with the bubbles (the transition classes are in the template)
@@ -156,6 +163,10 @@ export default defineComponent({
       this.animateTo(newMode);
     },
   },
+  // mounted() runs once, when the background is on the screen in the browser
+  mounted() {
+    this.isMounted = true;
+  },
   // beforeUnmount() runs when the background leaves the screen: stop a running animation
   beforeUnmount() {
     cancelAnimationFrame(this.animationFrame);
@@ -166,10 +177,10 @@ export default defineComponent({
       const target = bubble.shapes[this.targetMode]!;
       return this.progress >= 1 ? target : morphPath(this.fromShapes[index]!, target, this.progress);
     },
-    // The color of a bubble right now, blended the same way (mixColor is in app/utils/morphPath.ts too)
-    colorOf(bubble: Bubble, index: number): string {
-      const target = bubble.colors[this.targetMode]!;
-      return this.progress >= 1 ? target : mixColor(this.fromColors[index]!, target, this.progress);
+    // The color of a bubble: one of the color variables from main.css. When it changes (another look, or another
+    // color theme) the browser blends the old color into the new one (transition-[fill] on the path)
+    colorOf(bubble: Bubble): string {
+      return `var(--color-bubble-${bubble.colors[this.targetMode]})`;
     },
     // Lets the bubbles flow to another look by moving `progress` from 0 to 1 in small steps.
     // requestAnimationFrame asks the browser to call us again right before it draws the next frame (about 60 times a second)
@@ -177,10 +188,9 @@ export default defineComponent({
       cancelAnimationFrame(this.animationFrame);
       // Remember how the bubbles look right now (also when an animation was still running), then switch the target
       this.fromShapes = this.bubbles.map((bubble, index) => this.shapeOf(bubble, index));
-      this.fromColors = this.bubbles.map((bubble, index) => this.colorOf(bubble, index));
       this.targetMode = newMode;
       // People who turned on "reduce motion" on their phone or computer get the new look straight away
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (prefersReducedMotion()) {
         this.progress = 1;
         return;
       }
@@ -208,6 +218,7 @@ export default defineComponent({
        aria-hidden: it is decoration only -->
   <div
     class="pointer-events-none fixed inset-y-0 left-1/2 -z-10 w-full max-w-[402px] -translate-x-1/2 overflow-hidden"
+    :class="{ 'still-bubbles': stillBubbles }"
     aria-hidden="true"
   >
     <!-- Every bubble has its own picture: the whole Figma frame (402 wide) with 100px extra above and below.
@@ -231,7 +242,11 @@ export default defineComponent({
     >
       <!-- The <g> carries the slow drift animation, the <path> the shape and color -->
       <g class="bubble" :class="bubble.driftClass">
-        <path :d="shapeOf(bubble, index)" :fill="colorOf(bubble, index)" />
+        <path
+          :d="shapeOf(bubble, index)"
+          :style="{ fill: colorOf(bubble) }"
+          class="transition-[fill] duration-800 ease-in-out motion-reduce:transition-none"
+        />
       </g>
     </svg>
   </div>
@@ -298,5 +313,15 @@ export default defineComponent({
   .bubble {
     animation: none;
   }
+}
+
+/* The same for "Minder beweging" in Instellingen (the class on <html>). :global(...) makes the whole rule reach outside this component */
+:global(.reduce-motion .bubble) {
+  animation: none;
+}
+
+/* "Bewegende achtergrond" turned off in Instellingen: the bubbles stand still (see stillBubbles in the script) */
+.still-bubbles .bubble {
+  animation: none;
 }
 </style>

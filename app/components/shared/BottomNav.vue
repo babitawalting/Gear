@@ -11,11 +11,11 @@ export default defineComponent({
     return {
       // The four items of the bar: where it goes, the Dutch text and the icon (see app/utils/icons.ts)
       links: [
-        { to: "/home", label: "Home", icon: "house" },
-        { to: "/vault", label: "Kluis", icon: "unlock" },
-        { to: "/plans-overview", label: "Plannen", icon: "file-lines" },
+        { to: "/home", labelKey: "nav.home", icon: "house" },
+        { to: "/vault", labelKey: "nav.vault", icon: "unlock" },
+        { to: "/plans-overview", labelKey: "nav.plans", icon: "file-lines" },
         // The overview of shared plans (app/pages/shared.vue). It is a separate screen, not the plans overview.
-        { to: "/shared", label: "Gedeeld", icon: "people-arrows" },
+        { to: "/shared", labelKey: "nav.shared", icon: "people-arrows" },
       ],
     };
   },
@@ -45,7 +45,7 @@ export default defineComponent({
        shadow-lg shadow-navy/15: a soft navy shadow, so the bar seems to float above the page -->
   <nav
     class="fixed bottom-[19px] left-1/2 z-40 h-15 w-[calc(100%-36px)] max-w-[366px] -translate-x-1/2 rounded-xl border-t border-sand bg-white shadow-lg shadow-navy/15"
-    aria-label="Hoofdmenu"
+    :aria-label="$t('nav.mainMenu')"
   >
     <ul class="flex h-full">
       <li v-for="link in links" :key="link.to" class="flex-1">
@@ -59,7 +59,7 @@ export default defineComponent({
           class="flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm leading-4 font-normal focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue"
         >
           <IconDisplay :name="link.icon" class="size-[18px]" />
-          {{ link.label }}
+          {{ $t(link.labelKey) }}
         </NuxtLink>
         <!-- The page does not exist yet: same look as an inactive item, but not a link (nothing happens on tap).
              aria-disabled and the hidden text tell screen readers that it is not available yet. -->
@@ -69,8 +69,8 @@ export default defineComponent({
           class="flex h-full min-h-11 flex-col items-center justify-center gap-1 text-sm leading-4 font-normal text-grey"
         >
           <IconDisplay :name="link.icon" class="size-[18px]" />
-          {{ link.label }}
-          <span class="sr-only">(binnenkort beschikbaar)</span>
+          {{ $t(link.labelKey) }}
+          <span class="sr-only">{{ $t("common.comingSoon") }}</span>
         </span>
       </li>
     </ul>

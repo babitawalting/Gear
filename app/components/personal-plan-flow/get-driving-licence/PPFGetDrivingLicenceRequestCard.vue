@@ -51,7 +51,7 @@ export default defineComponent({
         class="flex min-h-7.25 py-1.5 leading-4 text-center w-full items-center justify-center rounded-xl px-4 text-xs font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         :class="filledButtonClasses"
       >
-        Naar de website van uw gemeente
+        {{ $t("drivingLicence.municipalityWebsite") }}
       </a>
       <a
         :href="isReadOnly ? undefined : rdwUrl"
@@ -61,13 +61,13 @@ export default defineComponent({
         class="flex min-h-7.25 py-1.5 leading-4 text-center w-full items-center justify-center rounded-xl px-4 text-xs font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         :class="filledButtonClasses"
       >
-        Naar de website van de RDW
+        {{ $t("drivingLicence.rdwWebsite") }}
       </a>
       <!-- After the white button was pressed, it is replaced by a date field -->
       <FormField
         v-if="hasAppointment"
         class="mt-2"
-        label="Datum van uw afspraak"
+        :label="$t('drivingLicence.appointmentDate')"
         type="date"
         required
         small
@@ -83,7 +83,7 @@ export default defineComponent({
         :class="outlineButtonClasses"
         @click="$emit('appointment')"
       >
-        Ik heb al een afspraak
+        {{ $t("drivingLicence.haveAppointment") }}
       </button>
     </div>
   </div>

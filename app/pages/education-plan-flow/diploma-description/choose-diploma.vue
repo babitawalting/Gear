@@ -8,9 +8,11 @@
 definePageMeta({ backTo: "/plans-overview" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Diploma keuze" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.chooseDiploma") });
   },
   data() {
     return {
@@ -75,7 +77,7 @@ export default defineComponent({
       // so the next page can read it
       navigateTo({
         path: "/education-plan-flow/diploma-description/plan-details",
-        query: { title: `${chosen.title} beschrijving`, diploma: chosen.title },
+        query: { title: this.$t("flows.diplomaDescriptionTitle", { diploma: chosen.title }), diploma: chosen.title },
       });
     },
   },
@@ -84,9 +86,9 @@ export default defineComponent({
 
 <template>
   <div class="flex flex-1 flex-col gap-4 pt-4 pb-7">
-    <PageHeader title="Diploma keuze" subtitle="Welk diploma wilt u laten beschrijven?" />
+    <PageHeader :title="$t('pageTitles.chooseDiploma')" :subtitle="$t('flows.diplomaQuestion')" />
 
-    <div role="radiogroup" aria-label="Diploma keuze" class="flex flex-col gap-4">
+    <div role="radiogroup" :aria-label="$t('pageTitles.chooseDiploma')" class="flex flex-col gap-4">
       <OptionCard
         v-for="diploma in diplomas"
         :key="diploma.value"
@@ -109,7 +111,7 @@ export default defineComponent({
     <!-- Floats at the bottom of the screen, over the list. It is grey until a diploma is chosen -->
     <!-- 28px above the bottom of the screen, or above the navigation bar when a page shows it (--bottom-nav-space is set in the layout) -->
     <div class="sticky bottom-[calc(var(--bottom-nav-space)+28px)] mt-auto">
-      <PrimaryButton label="Volgende" :disabled="selectedDiploma === ''" @click="goToNextStep" />
+      <PrimaryButton :label="$t('common.next')" :disabled="selectedDiploma === ''" @click="goToNextStep" />
     </div>
   </div>
 </template>

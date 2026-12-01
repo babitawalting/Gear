@@ -32,7 +32,7 @@ export default defineComponent({
   <div class="flex flex-col">
     <!-- Look 2: the licence is received -->
     <template v-if="isReceived">
-      <p class="text-xs leading-4 font-normal text-grey">Gefeliciteerd met het behaalde rijbewijs!</p>
+      <p class="text-xs leading-4 font-normal text-grey">{{ $t("drivingLicence.congratulations") }}</p>
       <button
         type="button"
         :disabled="isReadOnly"
@@ -40,14 +40,14 @@ export default defineComponent({
         :class="isReadOnly ? 'bg-grey' : 'bg-blue'"
         @click="$emit('add-to-vault')"
       >
-        Rijbewijs toevoegen aan kluis
+        {{ $t("drivingLicence.addToVault") }}
       </button>
     </template>
 
     <!-- Look 1: waiting for the licence -->
     <template v-else>
       <p class="text-xs leading-4 font-normal text-grey">
-        Afspraak op <time :datetime="appointmentDate">{{ formattedDate }}</time>
+        {{ $t("drivingLicence.appointmentOn") }} <time :datetime="appointmentDate">{{ formattedDate }}</time>
       </p>
       <button
         type="button"
@@ -56,7 +56,7 @@ export default defineComponent({
         :class="isReadOnly ? 'bg-grey' : 'bg-blue'"
         @click="$emit('received')"
       >
-        Rijbewijs ontvangen
+        {{ $t("drivingLicence.received") }}
       </button>
     </template>
   </div>

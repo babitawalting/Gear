@@ -2,8 +2,7 @@
      The start screen. index.vue is a special file name in Nuxt: it becomes the home route "/".
      The user taps anywhere on the screen to go to the PIN screen (/pin).
      The bubbles behind it are drawn by BubbleBackground in the layout, so they can flow into the PIN screen.
-     The pale blue #C7E0F5 in the gear holes is only used on the start and PIN screens,
-     so it is written here instead of being added to the shared colors in main.css. -->
+     The gear holes use the pale bubble color (fill-bubble-mid, from main.css), so they follow "Kleur van de app" too. -->
 <script lang="ts">
 // definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
 // - topBar: false: this screen comes before the user is logged in, so it has no top bar
@@ -12,9 +11,11 @@
 definePageMeta({ topBar: false, bubbleBackground: "start" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Start" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.start") });
   },
 });
 </script>
@@ -52,7 +53,7 @@ export default defineComponent({
             <!-- The hole sits exactly in the middle of the gear (185, 324), so the gear turns without wobbling.
                  In Figma it was 2px lower (326) -->
             <path
-              fill="#C7E0F5"
+              class="fill-bubble-mid"
               d="M185 342C194.941 342 203 333.941 203 324C203 314.059 194.941 306 185 306C175.059 306 167 314.059 167 324C167 333.941 175.059 342 185 342Z"
             />
           </g>
@@ -70,7 +71,7 @@ export default defineComponent({
                 d="M239 340.5H245L247.25 347.25C248.848 347.786 250.363 348.543 251.75 349.5L258.5 347.25L263 351.75L260.75 358.5C261.707 359.887 262.464 361.402 263 363L270.5 366V372L263.75 374.25C263.214 375.848 262.457 377.363 261.5 378.75L263.75 385.5L259.25 390L252.5 387.75C251.113 388.707 249.598 389.464 248 390L245 396H239L236.75 389.25C235.152 388.714 233.637 387.957 232.25 387L225.5 389.25L221 384.75L223.25 378C222.293 376.613 221.536 375.098 221 373.5L215 370.5V364.5L221.75 362.25C222.286 360.652 223.043 359.137 224 357.75L221.75 351L226.25 346.5L233 348.75C234.387 347.793 235.902 347.036 237.5 346.5L239 340.5Z"
               />
               <path
-                fill="#C7E0F5"
+                class="fill-bubble-mid"
                 d="M242.5 378C248.299 378 253 373.299 253 367.5C253 361.701 248.299 357 242.5 357C236.701 357 232 361.701 232 367.5C232 373.299 236.701 378 242.5 378Z"
               />
             </g>
@@ -86,8 +87,8 @@ export default defineComponent({
 
     <!-- The tagline: 20px semibold grey, two centered lines -->
     <p class="mt-4 text-center text-xl leading-6 font-semibold text-grey">
-      Jouw ontwikkeling.<br>
-      Jouw regie.
+      {{ $t("start.taglineLine1") }}<br>
+      {{ $t("start.taglineLine2") }}
     </p>
 
     <!-- Tap anywhere to start: this link covers the whole screen (absolute + inset), on top of everything (z-10).
@@ -99,7 +100,7 @@ export default defineComponent({
       data-press="off"
       class="absolute inset-y-0 -inset-x-6 z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-blue"
     >
-      <span class="sr-only">Tik om te starten</span>
+      <span class="sr-only">{{ $t("start.tapToStart") }}</span>
     </NuxtLink>
   </div>
 </template>
@@ -151,6 +152,11 @@ export default defineComponent({
   .gear {
     animation: none;
   }
+}
+
+/* The same for "Minder beweging" in Instellingen (the class on <html>). :global(...) makes the whole rule reach outside this page */
+:global(.reduce-motion .gear) {
+  animation: none;
 }
 </style>
 

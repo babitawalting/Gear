@@ -8,9 +8,11 @@
 definePageMeta({ backTo: "/plans-overview" });
 
 export default defineComponent({
-  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>
+  // setup() is only used for Nuxt's useSeoMeta, which sets the page <title>.
+  // The title is a function, so it changes by itself when the language changes (useNuxtApp() gives $t outside a template)
   setup() {
-    useSeoMeta({ title: "Plandetails" });
+    const { $t } = useNuxtApp();
+    useSeoMeta({ title: () => $t("pageTitles.planDetails") });
   },
   data() {
     // The previous screen sends the title in the address ("?title=HBO-bachelor beschrijving").
@@ -49,7 +51,7 @@ export default defineComponent({
       startDiplomaDescription("5", this.title.trim(), this.diploma);
       // The user goes to the plans overview, where the new plan is in the list. The short message at the top
       // confirms it ($toast, app/plugins/toast.ts); tapping it opens the new plan
-      this.$toast.show({ title: "Plan aangemaakt", message: `Het plan "${this.title.trim()}" staat in uw overzicht.`, to: "/plans/diploma-description/5" });
+      this.$toast.show({ title: this.$t("toasts.planCreated"), message: this.$t("toasts.planCreatedText", { title: this.title.trim() }), to: "/plans/diploma-description/5" });
       navigateTo("/plans-overview");
     },
   },
@@ -58,16 +60,16 @@ export default defineComponent({
 
 <template>
   <div class="flex flex-1 flex-col gap-6 pt-4 pb-7">
-    <PageHeader title="Plandetails" subtitle="Diplomabeschrijving aanvragen" />
+    <PageHeader :title="$t('pageTitles.planDetails')" :subtitle="$t('flows.diplomaDescription')" />
 
     <div class="flex flex-col gap-5">
-      <FormField v-model="title" label="Titel" required />
-      <FormField v-model="endDate" label="Einddatum" type="date" />
+      <FormField v-model="title" :label="$t('common.title')" required />
+      <FormField v-model="endDate" :label="$t('common.endDate')" type="date" />
     </div>
 
     <!-- The title is required, so the button stays grey until it is filled in. mt-auto pushes it to the bottom -->
     <div class="mt-auto">
-      <PrimaryButton label="Volgende" :disabled="title.trim() === ''" @click="goToNextStep" />
+      <PrimaryButton :label="$t('common.next')" :disabled="title.trim() === ''" @click="goToNextStep" />
     </div>
   </div>
 </template>

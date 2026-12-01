@@ -24,16 +24,19 @@ export function isHigherEducation(diploma: string): boolean {
 // The documents the user needs (step 2, "Wat heb ik al?"). The first one has the name of the chosen diploma ("VWO diploma"),
 // so every diploma gets its own text. Without a chosen diploma it says "Uw diploma".
 // An MBO diploma only needs the diploma itself for now (SBB, not Nuffic, makes that description)
-export function diplomaDescriptionRequirements(diploma: string): { id: string; title: string }[] {
-  const diplomaDocument = { id: "diploma", title: diploma !== "" ? `${diploma} diploma` : "Uw diploma" };
+// The names are keys in app/locales (PlanRequirement is in app/utils/jobApplicationProgress.ts)
+export function diplomaDescriptionRequirements(diploma: string): PlanRequirement[] {
+  const diplomaDocument: PlanRequirement = diploma !== ""
+    ? { id: "diploma", titleKey: "requirements.diplomaOf", params: { diploma } }
+    : { id: "diploma", titleKey: "requirements.yourDiploma" };
   if (isMboDiploma(diploma)) return [diplomaDocument];
   // Short names: a longer name does not fit on one line next to the "+ Toevoegen" button
-  const requirements = [diplomaDocument, { id: "subject-overview", title: "Vakkenoverzicht" }];
+  const requirements: PlanRequirement[] = [diplomaDocument, { id: "subject-overview", titleKey: "requirements.subjectOverview" }];
   // The overview of the education is only needed for a diploma higher than secondary school
   if (isHigherEducation(diploma)) {
-    requirements.push({ id: "education-overview", title: "Overzicht opleidingen" });
+    requirements.push({ id: "education-overview", titleKey: "requirements.educationOverview" });
   }
-  requirements.push({ id: "passport-copy", title: "Kopie van paspoort" });
+  requirements.push({ id: "passport-copy", titleKey: "requirements.passportCopy" });
   return requirements;
 }
 

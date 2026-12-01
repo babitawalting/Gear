@@ -13,13 +13,62 @@
   --color-green: #1b9b01;
   /* Only for notification dots (for example unread messages), as in the Figma profile screens */
   --color-red: #e60000;
+  /* Only for the bubbles in the background (BubbleBackground.vue) and the holes in the gears on the start screen:
+     three pale versions of the accent color */
+  --color-bubble-light: #e8f3f9;
+  --color-bubble-mid: #c7e0f5;
+  --color-bubble-soft: #deeef9;
 
   --font-sans: "Public Sans", sans-serif;
+}
+
+/* ---- Color themes ("Kleur van de app" in Instellingen) ----
+   The settings put data-theme="..." on <html> (app/plugins/settings.ts). Every theme gives the blue of the app and
+   the pale bubble colors another value. Tailwind classes like bg-blue and text-blue read these variables, so the whole
+   app changes color without any page knowing about it. Blue is the standard and has no data-theme.
+   The accent colors are also listed in app/utils/colorThemes.ts (for the color buttons on the settings page) */
+html[data-theme="red"] {
+  --color-blue: #b3261e;
+  --color-bubble-light: #faeceb;
+  --color-bubble-mid: #f3cfcb;
+  --color-bubble-soft: #f7e1de;
+}
+
+html[data-theme="green"] {
+  --color-blue: #1e6b3a;
+  --color-bubble-light: #e8f4ec;
+  --color-bubble-mid: #c9e4d2;
+  --color-bubble-soft: #ddeee3;
+}
+
+html[data-theme="purple"] {
+  --color-blue: #6b3fa0;
+  --color-bubble-light: #f1ecf8;
+  --color-bubble-mid: #ddd0ef;
+  --color-bubble-soft: #e9e1f4;
+}
+
+html[data-theme="orange"] {
+  --color-blue: #b04a0c;
+  --color-bubble-light: #fbefe6;
+  --color-bubble-mid: #f5d6c2;
+  --color-bubble-soft: #f8e5d8;
 }
 
 /* short: styles for phones with a low screen (for example the iPhone SE, 667px high).
    Use it like md:, but for the height: "mt-16 short:mt-8" is 64px, and 32px on a low screen */
 @custom-variant short (@media (max-height: 700px));
+
+/* motion-reduce: is a Tailwind class prefix for "the user wants less movement". Normally it only checks the system
+   setting. This makes it also work for "Minder beweging" in Instellingen (the class "reduce-motion" on <html>) */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where(.reduce-motion, .reduce-motion *) {
+    @slot;
+  }
+}
 
 /* Always keep room for the scrollbar, also on pages that are too short to scroll.
    On a computer the scrollbar takes about 15px of the width. Without this, the centered column moves 7.5px
@@ -108,7 +157,8 @@ html {
   position: absolute;
 }
 
-/* People who turned on "reduce motion" get the new screen straight away */
+/* People who turned on "reduce motion" get the new screen straight away.
+   That is the system setting (the media query) or "Minder beweging" in Instellingen (the class on <html>) */
 @media (prefers-reduced-motion: reduce) {
   .zoom-fade-leave-active,
   .zoom-fade-enter-active,
@@ -121,6 +171,29 @@ html {
   .list-leave-active {
     transition: none;
   }
+}
+
+.reduce-motion .zoom-fade-leave-active,
+.reduce-motion .zoom-fade-enter-active,
+.reduce-motion .fade-leave-active,
+.reduce-motion .fade-enter-active,
+.reduce-motion .bar-fade-enter-active,
+.reduce-motion .bar-fade-leave-active,
+.reduce-motion .list-move,
+.reduce-motion .list-enter-active,
+.reduce-motion .list-leave-active {
+  transition: none;
+}
+
+/* "Tekstgrootte" in Instellingen (the class "text-large" or "text-xlarge" on <html>, see app/plugins/settings.ts).
+   Tailwind sizes are in rem: 1rem is the font size of <html>. Making it 112.5% (18px instead of 16px) makes
+   all text, and the space around it, an eighth bigger. 125% (20px) makes it a quarter bigger */
+html.text-large {
+  font-size: 112.5%;
+}
+
+html.text-xlarge {
+  font-size: 125%;
 }
 
 body {
