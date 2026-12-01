@@ -92,9 +92,11 @@ export default defineComponent({
 
     <!-- Tap anywhere to start: this link covers the whole screen (absolute + inset), on top of everything (z-10).
          NuxtLink is Nuxt's link: it opens /pin without reloading the whole website.
-         The text is only for screen readers (sr-only), the design shows no button -->
+         The text is only for screen readers (sr-only), the design shows no button.
+         data-press="off": no tap feedback here, the whole screen already zooms into the PIN screen -->
     <NuxtLink
       to="/pin"
+      data-press="off"
       class="absolute inset-y-0 -inset-x-6 z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-blue"
     >
       <span class="sr-only">Tik om te starten</span>

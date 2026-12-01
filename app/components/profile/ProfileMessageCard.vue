@@ -27,7 +27,10 @@ export default defineComponent({
       <h2 class="truncate text-base leading-5 font-semibold text-navy">
         <!-- NuxtLink is Nuxt's link to another page of the app. Its ::after stretches over the whole card,
              so tapping anywhere on the card opens the message. A link around the whole card would put the menu button inside a link -->
+        <!-- data-press-card: this link covers the whole card, so the whole card gets the tap feedback
+             (app/plugins/press-feedback.client.ts) -->
         <NuxtLink
+          data-press-card
           :to="to"
           class="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-blue"
         >
