@@ -19,14 +19,17 @@ export default defineComponent({
     return {
       // True while the "Snel verder" card is shown. Updated in mounted() from the settings
       showQuickContinue: true,
-      // The demo user of this prototype. Later the name comes from the user's account
-      userFirstName: "Ravi",
       // The same addresses as the Kluis and Plannen items in BottomNav
       vaultRoute: "/vault",
       plansRoute: "/plans-overview",
     };
   },
   computed: {
+    // The first name of the user, from the profile plugin ($profile, app/plugins/profile.ts).
+    // It changes when the user saves new details on Profielinformatie
+    userFirstName(): string {
+      return this.$profile.state.firstName;
+    },
     // True when the vault page exists. Nuxt makes a route for every file in app/pages, and $router.resolve()
     // looks the address up in that list (the same check BottomNav uses). The vault page is not built yet,
     // so for now the "Mijn kluis" card can't be tapped instead of opening a 404 page.

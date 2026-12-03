@@ -58,7 +58,9 @@ export default defineComponent({
            "bar-fade" (in app/assets/css/main.css): the top bar fades in together with the page, for example after the PIN -->
       <Transition name="bar-fade">
         <header v-if="showTopBar">
-          <TopBar />
+          <!-- The initials and the picture in the account button come from the profile plugin ($profile, app/plugins/profile.ts),
+               so they change as soon as the user saves new details on Profielinformatie -->
+          <TopBar :user-initials="$profile.initials()" :user-photo="$profile.state.photo" />
         </header>
       </Transition>
       <main class="flex flex-1 flex-col">

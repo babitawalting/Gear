@@ -19,8 +19,6 @@ export default defineComponent({
   },
   data() {
     return {
-      // The demo user of this prototype. Later this comes from the user's account
-      user: { firstName: "Ravi", fullName: "Ravi Santos", initials: "RS" },
       // The cards under the profile card. Only Berichten has a page now. The other pages are built later:
       // their cards are already shown as in Figma, but can't be tapped until the page exists (see isPageAvailable)
       menuItems: [
@@ -32,6 +30,11 @@ export default defineComponent({
     };
   },
   computed: {
+    // The details of the user, from the profile plugin ($profile, app/plugins/profile.ts).
+    // They change when the user saves new details on Profielinformatie
+    user(): { firstName: string; fullName: string; initials: string } {
+      return { firstName: this.$profile.state.firstName, fullName: this.$profile.fullName(), initials: this.$profile.initials() };
+    },
     // The page title, for example "Ravi’s profiel"
     pageTitle(): string {
       return this.$t("profile.pageTitle", { name: this.user.firstName });
@@ -56,7 +59,7 @@ export default defineComponent({
   <div class="flex flex-1 flex-col gap-6 py-4">
     <PageHeader :title="pageTitle" :subtitle="$t('profile.subtitle')" />
 
-    <ProfileUserCard :name="user.fullName" :initials="user.initials" />
+    <ProfileUserCard :name="user.fullName" :initials="user.initials" :photo="$profile.state.photo" />
 
     <ul class="flex flex-col gap-4">
       <li v-for="item in menuItems" :key="item.to">

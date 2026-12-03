@@ -8,6 +8,8 @@ export default defineComponent({
   props: {
     // The initials of the logged-in user. Sample value for now, later this comes from the user's account
     userInitials: { type: String, default: "RS" },
+    // The profile picture of the user as a data URL. Empty (the standard) shows the initials
+    userPhoto: { type: String, default: "" },
   },
   data() {
     return {
@@ -103,7 +105,10 @@ export default defineComponent({
       :aria-label="$t('topBar.profile')"
       class="relative flex size-8 items-center justify-center rounded-full bg-blue text-xs font-semibold text-white before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
     >
-      <span aria-hidden="true">{{ userInitials }}</span>
+      <!-- With a profile picture the circle shows it (object-cover keeps its proportions), otherwise the initials.
+           A plain <img>: the picture is a data URL, which NuxtImg can't resize. alt="": the link already has an aria-label -->
+      <img v-if="userPhoto !== ''" :src="userPhoto" alt="" class="size-full rounded-full object-cover">
+      <span v-else aria-hidden="true">{{ userInitials }}</span>
     </NuxtLink>
     <!-- Without the account button an empty space of the same size keeps the logo exactly in the middle -->
     <span v-else class="size-8" aria-hidden="true" />
