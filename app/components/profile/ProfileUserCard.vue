@@ -9,6 +9,8 @@ export default defineComponent({
     name: { type: String, required: true },
     // Initials for the avatar, for example "RS"
     initials: { type: String, required: true },
+    // Optional profile picture as a data URL. Empty shows the initials
+    photo: { type: String, default: "" },
   },
 });
 </script>
@@ -29,6 +31,6 @@ export default defineComponent({
         <IconDisplay name="arrow-right" class="size-5" />
       </button>
     </div>
-    <ProfileAvatar :initials="initials" size="large" />
+    <ProfileAvatar :initials="initials" size="large" :photo="photo" />
   </section>
 </template>
