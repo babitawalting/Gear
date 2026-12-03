@@ -27,6 +27,9 @@ export default defineComponent({
     // The title (h2) and the grey line under it, in Dutch
     title: { type: String, required: true },
     subtitle: { type: String, default: "" },
+    // Optional: a plan or document title for the gap {title} in the subtitle. It is cut off when it is too long
+    // (TextWithTitle). Give the subtitle without filling in the title: $t("plans.optionsQuestion")
+    subtitleTitle: { type: String, default: "" },
     // True: always 2/3 of the screen high (for drawers with filters or a search field). False: as high as its content
     fixedHeight: { type: Boolean, default: false },
   },
@@ -201,7 +204,10 @@ export default defineComponent({
         <!-- The small bar shows that the drawer can be swiped. aria-hidden: screen reader users close with Escape -->
         <div aria-hidden="true" class="mx-auto h-1 w-10 rounded-full bg-grey" />
         <h2 :id="titleId" class="mt-3.5 text-[26px] leading-8 font-semibold text-navy">{{ title }}</h2>
-        <p v-if="subtitle" class="text-sm leading-5 font-normal text-grey">{{ subtitle }}</p>
+        <!-- data-scroll-host: holding or hovering the line shows the whole title (TextWithTitle) -->
+        <p v-if="subtitle" data-scroll-host class="text-sm leading-5 font-normal text-grey">
+          <TextWithTitle :text="subtitle" :title="subtitleTitle" />
+        </p>
       </div>
 
       <!-- $slots.top: only drawn when the parent gave something for the top slot.

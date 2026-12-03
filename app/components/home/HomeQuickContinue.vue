@@ -28,10 +28,11 @@ export default defineComponent({
 
     <!-- divide-y draws a sand line between the rows (not above the first or under the last) -->
     <ul class="flex flex-col divide-y divide-sand">
-      <li v-for="item in items" :key="item.title" class="flex items-center gap-3 py-3">
+      <!-- data-scroll-host: holding or hovering the row shows the whole title (ScrollingTitle) -->
+      <li v-for="item in items" :key="item.title" data-scroll-host class="flex items-center gap-3 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="text-xs leading-4 font-normal text-grey">{{ $t(item.labelKey) }}</span>
-          <span class="text-sm leading-5 font-normal text-navy">{{ item.title }}</span>
+          <ScrollingTitle :text="item.title" class="text-sm leading-5 font-normal text-navy" />
         </div>
         <!-- The arrow is only decoration for now (IconDisplay hides it from screen readers) -->
         <IconDisplay name="arrow-right" class="size-6 shrink-0 text-blue" />

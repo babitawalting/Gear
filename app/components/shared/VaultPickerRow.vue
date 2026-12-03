@@ -32,9 +32,11 @@ export default defineComponent({
   <!-- The <label> wraps everything, so tapping anywhere in the row chooses the document.
        focus-within shows the focus outline on the whole row when the hidden checkbox has keyboard focus.
        relative keeps the hidden checkbox (sr-only is position: absolute) inside this row
+       data-scroll-host: holding or hovering the row shows the whole title (ScrollingTitle)
        data-press-target: this row gets the tap feedback, like a button (app/plugins/press-feedback.client.ts) -->
   <label
     data-press-target
+    data-scroll-host
     class="relative flex min-h-11 w-full items-center gap-3 rounded-xl border p-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue"
     :class="isSelected ? 'border-blue bg-blue' : 'border-sand bg-white'"
   >
@@ -56,7 +58,7 @@ export default defineComponent({
     </span>
 
     <span class="flex min-w-0 flex-1 flex-col">
-      <span class="truncate text-sm leading-5 font-semibold" :class="isSelected ? 'text-white' : 'text-navy'">{{ title }}</span>
+      <ScrollingTitle :text="title" class="text-sm leading-5 font-semibold" :class="isSelected ? 'text-white' : 'text-navy'" />
       <span class="text-xs leading-4 font-normal" :class="isSelected ? 'text-white' : 'text-grey'">{{ formattedDate }}</span>
     </span>
 

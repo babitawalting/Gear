@@ -22,14 +22,15 @@ export default defineComponent({
   computed: {
     // The grey line under the title, for example: Wat wilt u doen met "Rijbewijs BE"?
     subtitle(): string {
-      return this.$t("plans.optionsQuestion", { title: this.title });
+      // The title is not filled in here: BottomSheet puts it in the gap and cuts it off when it is too long
+      return this.$t("plans.optionsQuestion");
     },
   },
 });
 </script>
 
 <template>
-  <BottomSheet :open="open" :title="$t('plans.options')" :subtitle="subtitle" @close="$emit('close')">
+  <BottomSheet :open="open" :title="$t('plans.options')" :subtitle="subtitle" :subtitle-title="title" @close="$emit('close')">
     <!-- The options under each other, as wide as the drawer -->
     <div class="flex flex-col gap-4">
       <!-- An archived plan only has one option: take it out of the archive. It is the main action, so it is blue -->

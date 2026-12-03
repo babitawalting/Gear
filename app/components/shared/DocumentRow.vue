@@ -45,11 +45,13 @@ export default defineComponent({
 </script>
 
 <template>
+  <!-- data-scroll-host: holding or hovering the row shows the whole title (ScrollingTitle) -->
   <div
+    data-scroll-host
     class="flex h-10.5 items-center justify-between gap-3 border-b"
     :class="hasLine ? 'border-sand' : 'border-transparent'"
   >
-    <span class="min-w-0 flex-1 truncate text-xs font-semibold text-navy">{{ title }}</span>
+    <ScrollingTitle :text="title" class="flex-1 text-xs font-semibold text-navy" />
 
     <!-- The missing document: a blue "+ Toevoegen" button. The hidden title (sr-only) tells screen readers what is added -->
     <button

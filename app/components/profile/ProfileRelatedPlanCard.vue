@@ -15,14 +15,15 @@ export default defineComponent({
 </script>
 
 <template>
-  <div class="flex w-full items-center gap-3 rounded-xl border border-sand bg-white p-2 pr-4">
+<!-- data-scroll-host: holding or hovering anywhere on the card shows the whole title (ScrollingTitle) -->
+  <div data-scroll-host class="flex w-full items-center gap-3 rounded-xl border border-sand bg-white p-2 pr-4">
     <!-- Blue square with a white category icon (the same look as in PlansOverviewCard) -->
     <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue text-white">
       <IconDisplay :name="icon" class="size-5" />
     </span>
 
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-      <h3 class="truncate text-base leading-5 font-semibold text-navy">{{ title }}</h3>
+      <h3 class="min-w-0 text-base leading-5 font-semibold text-navy"><ScrollingTitle :text="title" /></h3>
       <!-- The shared progress bar, the same one as in the plan overview (green at 100%) -->
       <ProgressBar :progress="progress" :label="$t('progress.of', { title })" />
     </div>

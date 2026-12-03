@@ -66,7 +66,7 @@ export default defineComponent({
         notes: this.notes,
         fileName: this.fileName,
       });
-      this.$toast.show({ title: this.$t("toasts.documentAdded"), message: this.$t("toasts.documentAddedText", { title: this.title.trim() }), to: `/vault/${id}` });
+      this.$toast.show({ title: this.$t("toasts.documentAdded"), message: this.$t("toasts.documentAddedText"), messageTitle: this.title.trim(), to: `/vault/${id}` });
       navigateTo("/vault");
     },
   },

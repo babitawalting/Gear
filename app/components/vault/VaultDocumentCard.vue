@@ -31,7 +31,8 @@ export default defineComponent({
 
 <template>
   <!-- `relative` is needed for the link below: its ::after covers the card, so it must know where the card is -->
-  <article class="relative flex w-full items-center gap-3 rounded-xl border border-sand bg-white p-2">
+<!-- data-scroll-host: holding or hovering anywhere on the card shows the whole title (ScrollingTitle) -->
+  <article data-scroll-host class="relative flex w-full items-center gap-3 rounded-xl border border-sand bg-white p-2">
     <!-- The category icon. The icon is decorative, so the category name is there for screen readers -->
     <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue">
       <IconDisplay :name="icon" class="size-5 text-white" />
@@ -39,7 +40,7 @@ export default defineComponent({
     </div>
 
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-      <h2 class="truncate text-sm leading-5 font-semibold text-navy">
+      <h2 class="min-w-0 text-sm leading-5 font-semibold text-navy">
         <!-- NuxtLink is Nuxt's link to another page of the app. Its ::after stretches over the whole card,
              so tapping anywhere on the card (the three dots too) opens the document -->
         <!-- data-press-card: this link covers the whole card, so the whole card gets the tap feedback
@@ -47,8 +48,8 @@ export default defineComponent({
         <NuxtLink
           data-press-card
           :to="to"
-          class="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-blue"
-        >{{ title }}</NuxtLink>
+          class="block after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-blue"
+        ><ScrollingTitle :text="title" /></NuxtLink>
       </h2>
       <!-- <time> tells the browser and screen readers that this is a date -->
       <p class="flex items-center gap-1 text-xs leading-4 font-normal text-grey">

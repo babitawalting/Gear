@@ -36,7 +36,8 @@ export default defineComponent({
     },
     // The text in the popup "Document verwijderen?"
     deleteMessage(): string {
-      return this.$t("vault.deleteMessage", { title: this.document?.title ?? "" });
+      // The title is not filled in here: ConfirmPopup puts it in the gap and cuts it off when it is too long
+      return this.$t("vault.deleteMessage");
     },
     // The line under the title: the category and the date the document was added, for example "Carrière · 17 september 2026"
     subtitle(): string {
@@ -90,7 +91,7 @@ export default defineComponent({
       const title = this.document.title;
       deleteVaultDocument(this.documentId);
       this.isDeletePopupOpen = false;
-      this.$toast.show({ title: this.$t("toasts.documentDeleted"), message: this.$t("toasts.documentDeletedText", { title }) });
+      this.$toast.show({ title: this.$t("toasts.documentDeleted"), message: this.$t("toasts.documentDeletedText"), messageTitle: title });
       navigateTo("/vault");
     },
   },
@@ -127,6 +128,7 @@ export default defineComponent({
         :open="isDeletePopupOpen"
         :title="$t('vault.deleteTitle')"
         :message="deleteMessage"
+        :message-title="document?.title ?? ''"
         :confirm-label="$t('common.delete')"
         @close="isDeletePopupOpen = false"
         @confirm="deleteDocument"
