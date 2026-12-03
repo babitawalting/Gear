@@ -31,9 +31,11 @@ export default defineComponent({
        focus-within shows the focus outline on the whole row when the hidden checkbox has keyboard focus.
        relative keeps the hidden checkbox (sr-only is position: absolute) inside this row,
        otherwise it ends up below the sheet and makes the whole sheet scrollable
+       data-scroll-host: holding or hovering the row shows the whole name (ScrollingTitle)
        data-press-target: this row gets the tap feedback, like a button (app/plugins/press-feedback.client.ts) -->
   <label
     data-press-target
+    data-scroll-host
     class="relative flex min-h-11 w-full items-center gap-4 rounded-xl border px-3 py-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue"
     :class="isSelected ? 'border-blue bg-blue' : 'border-sand bg-white'"
   >
@@ -52,7 +54,7 @@ export default defineComponent({
       :class="isSelected ? 'bg-white text-blue' : 'bg-blue text-white'"
     >{{ initials }}</span>
 
-    <span class="min-w-0 flex-1 truncate text-sm font-semibold" :class="isSelected ? 'text-white' : 'text-navy'">{{ name }}</span>
+    <ScrollingTitle :text="name" class="flex-1 text-sm font-semibold" :class="isSelected ? 'text-white' : 'text-navy'" />
 
     <span
       class="shrink-0 rounded-full px-3 py-0.5 text-[10px] leading-4 font-semibold"

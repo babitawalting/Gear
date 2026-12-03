@@ -51,7 +51,7 @@ export default defineComponent({
       startDiplomaDescription("5", this.title.trim(), this.diploma);
       // The user goes to the plans overview, where the new plan is in the list. The short message at the top
       // confirms it ($toast, app/plugins/toast.ts); tapping it opens the new plan
-      this.$toast.show({ title: this.$t("toasts.planCreated"), message: this.$t("toasts.planCreatedText", { title: this.title.trim() }), to: "/plans/diploma-description/5" });
+      this.$toast.show({ title: this.$t("toasts.planCreated"), message: this.$t("toasts.planCreatedText"), messageTitle: this.title.trim(), to: "/plans/diploma-description/5" });
       navigateTo("/plans-overview");
     },
   },

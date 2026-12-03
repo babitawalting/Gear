@@ -18,6 +18,9 @@ export default defineComponent({
     // The question (h2) and the text under it, in Dutch
     title: { type: String, required: true },
     message: { type: String, required: true },
+    // Optional: a plan or document title for the gap {title} in the message. It is cut off when it is too long
+    // (TextWithTitle). Give the message without filling in the title: $t("vault.deleteMessage")
+    messageTitle: { type: String, default: "" },
     // The texts of the two buttons, in Dutch
     confirmLabel: { type: String, required: true },
     cancelLabel: { type: String, default: "" },
@@ -114,7 +117,10 @@ export default defineComponent({
     <div class="flex flex-col p-6">
       <h2 :id="titleId" class="text-[26px] leading-8 font-semibold text-navy">{{ title }}</h2>
       <!-- aria-describedby on the dialog: screen readers read this text together with the question -->
-      <p :id="messageId" class="mt-1 text-sm leading-5 font-normal text-grey">{{ message }}</p>
+      <!-- data-scroll-host: holding or hovering the text shows the whole title (TextWithTitle) -->
+      <p :id="messageId" data-scroll-host class="mt-1 text-sm leading-5 font-normal text-grey">
+        <TextWithTitle :text="message" :title="messageTitle" />
+      </p>
 
       <!-- flex-wrap: when both buttons don't fit next to each other (small phones), the second one goes under the first.
            Both then fill the whole width, because they have flex-1 -->

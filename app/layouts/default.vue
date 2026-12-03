@@ -74,6 +74,7 @@ export default defineComponent({
       :open="$toast.state.isOpen"
       :title="$toast.state.title"
       :message="$toast.state.message"
+      :message-title="$toast.state.messageTitle"
       :to="$toast.state.to"
       @close="$toast.close()"
     />

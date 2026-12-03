@@ -73,7 +73,7 @@ export default defineComponent({
       archiveOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
       // $toast: the short message at the top (app/plugins/toast.ts)
-      this.$toast.show({ title: this.$t("toasts.planArchived"), message: this.$t("toasts.planArchivedText", { title: this.selectedPlan.title }) });
+      this.$toast.show({ title: this.$t("toasts.planArchived"), message: this.$t("toasts.planArchivedText"), messageTitle: this.selectedPlan.title });
     },
     // "Plan uit archief halen" in the options sheet (only for an archived plan). The plan moves back to the "Overzicht" view
     unarchiveSelectedPlan() {
@@ -81,7 +81,7 @@ export default defineComponent({
       if (!this.selectedPlan) return;
       unarchiveOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
-      this.$toast.show({ title: this.$t("toasts.planRestored"), message: this.$t("toasts.planRestoredText", { title: this.selectedPlan.title }) });
+      this.$toast.show({ title: this.$t("toasts.planRestored"), message: this.$t("toasts.planRestoredText"), messageTitle: this.selectedPlan.title });
     },
     // "Plan delen" in the options sheet: the options sheet closes and the share sheet opens
     startSharing() {
@@ -95,7 +95,7 @@ export default defineComponent({
       if (!this.selectedPlan) return;
       shareOverviewPlan(this.selectedPlan);
       this.plans = loadOverviewPlans();
-      this.$toast.show({ title: this.$t("toasts.planShared"), message: this.$t("toasts.planSharedText", { title: this.selectedPlan.title }), to: this.selectedPlan.to });
+      this.$toast.show({ title: this.$t("toasts.planShared"), message: this.$t("toasts.planSharedText"), messageTitle: this.selectedPlan.title, to: this.selectedPlan.to });
     },
     // Called when the user chose a category and pressed "Plan starten"
     handleStartPlan(category: string) {

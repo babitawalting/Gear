@@ -34,10 +34,12 @@ export default defineComponent({
     :class="sizeClasses"
   >
     <span aria-hidden="true">{{ initials }}</span>
-    <!-- Red dot (decoration). The component that uses the avatar says "ongelezen" in words for screen readers -->
+    <!-- Red dot (decoration). The component that uses the avatar says "ongelezen" in words for screen readers.
+         ring-2 ring-white: a white edge around the dot, so it stays visible on the circle in every color theme
+         (in the red theme the circle itself is red) -->
     <span
       v-if="hasNotification"
-      class="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-red"
+      class="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-red ring-2 ring-white"
       aria-hidden="true"
     />
   </span>

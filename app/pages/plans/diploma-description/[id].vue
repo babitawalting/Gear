@@ -194,7 +194,7 @@ export default defineComponent({
     cancelPlan() {
       this.isCancelled = true;
       saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
-      this.$toast.show({ title: this.$t("toasts.planCancelled"), message: this.$t("toasts.planCancelledText", { title: this.planTitle }) });
+      this.$toast.show({ title: this.$t("toasts.planCancelled"), message: this.$t("toasts.planCancelledText"), messageTitle: this.planTitle });
       navigateTo("/plans-overview");
     },
     // Called by the pencil ("Verwijderen") of a piece of evidence: takes the document out of that step
@@ -237,7 +237,7 @@ export default defineComponent({
       this.isShared = true;
       // Saved right away: the watcher would only save after the page is gone
       saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
-      this.$toast.show({ title: this.$t("toasts.planShared"), message: this.$t("toasts.planSharedText", { title: this.planTitle }), to: this.$route.path });
+      this.$toast.show({ title: this.$t("toasts.planShared"), message: this.$t("toasts.planSharedText"), messageTitle: this.planTitle, to: this.$route.path });
       navigateTo("/plans-overview");
     },
     // Called by EditableTitle when the user saved a new title. The watcher on savedProgress saves it,
@@ -252,7 +252,7 @@ export default defineComponent({
       // Saved right away: the watcher would only save after the page is gone
       saveDiplomaDescriptionProgress(this.planId, this.savedProgress);
       // The archive tab of the plans overview opens, with a short message at the top
-      this.$toast.show({ title: this.$t("toasts.planArchived"), message: this.$t("toasts.planArchivedText", { title: this.planTitle }) });
+      this.$toast.show({ title: this.$t("toasts.planArchived"), message: this.$t("toasts.planArchivedText"), messageTitle: this.planTitle });
       navigateTo("/plans-overview?view=archive");
     },
   },

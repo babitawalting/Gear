@@ -35,7 +35,8 @@ export default defineComponent({
 </script>
 
 <template>
-  <article class="flex w-full items-center gap-3 rounded-xl border border-sand bg-white p-2">
+<!-- data-scroll-host: holding or hovering anywhere on the card shows the whole title (ScrollingTitle) -->
+  <article data-scroll-host class="flex w-full items-center gap-3 rounded-xl border border-sand bg-white p-2">
     <!-- Category indicator -->
     <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue">
       <IconDisplay :name="categoryIcon" class="size-5 text-white" />
@@ -43,7 +44,7 @@ export default defineComponent({
 
     <!-- Plan name with the date it was archived -->
     <div class="flex min-w-0 flex-1 flex-col">
-      <h2 class="truncate text-sm leading-4 font-semibold text-navy">{{ title }}</h2>
+      <h2 class="min-w-0 text-sm leading-4 font-semibold text-navy"><ScrollingTitle :text="title" /></h2>
       <p class="truncate text-sm leading-4 font-normal text-grey">
         <!-- Hidden text: screen readers say what the date means, the screen only shows the date -->
         <span class="sr-only">{{ $t("plans.archivedOn") }}</span>

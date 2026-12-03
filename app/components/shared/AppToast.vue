@@ -14,6 +14,8 @@ export default defineComponent({
     title: { type: String, required: true },
     // The second line, in Dutch
     message: { type: String, default: "" },
+    // Optional: a plan or document title for the gap {title} in the message, cut off when it is too long (TextWithTitle)
+    messageTitle: { type: String, default: "" },
     // The page that opens when the message is tapped, for example "/plans/12". Empty means no link and no arrow
     to: { type: String, default: "" },
   },
@@ -146,6 +148,7 @@ export default defineComponent({
         :is="wrapper"
         :to="to !== '' ? to : undefined"
         draggable="false"
+        data-scroll-host
         class="flex w-full items-center gap-3 rounded-xl border border-sand bg-white p-2.5 pr-4 shadow-lg shadow-navy/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         @click="$emit('close')"
       >
@@ -156,7 +159,10 @@ export default defineComponent({
 
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="text-sm leading-5 font-semibold text-navy">{{ title }}</span>
-          <span v-if="message" class="text-xs leading-4 font-normal text-grey">{{ message }}</span>
+          <!-- data-scroll-host on the message box above: holding or hovering it shows the whole title -->
+          <span v-if="message" class="text-xs leading-4 font-normal text-grey">
+            <TextWithTitle :text="message" :title="messageTitle" />
+          </span>
         </span>
 
         <IconDisplay v-if="to !== ''" name="chevron-right" class="size-4 shrink-0 text-blue" />

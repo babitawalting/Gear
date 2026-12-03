@@ -1,7 +1,8 @@
 <!-- app/components/pin/PinDots.vue
      The row of PIN dots. It only shows how many digits are filled in, never the digits themselves.
      The first `filledCount` dots are blue, the rest are white with a sand border.
-     With `has-error` the filled dots turn red and the row shakes once, to show the PIN was wrong.
+     With `has-error` the filled dots turn red, the row shakes once and a short message shows under the dots.
+     The message is needed because the color alone is not enough: in the red color theme the dots are red already.
      Usage: <PinDots :filled-count="pincode.length" :total="5" :has-error="isWrongPin" /> -->
 <script lang="ts">
 export default defineComponent({
@@ -31,7 +32,8 @@ export default defineComponent({
 </script>
 
 <template>
-  <div>
+  <!-- relative: the error message below is placed under the dots without pushing the keypad down -->
+  <div class="relative">
     <!-- The dots are only visual, so screen readers skip them (aria-hidden) and read the text below instead.
          The pin-dots-shake class (see <style>) is only added while hasError is true -->
     <div class="flex gap-3.5" :class="{ 'pin-dots-shake': hasError }" aria-hidden="true">
@@ -45,6 +47,16 @@ export default defineComponent({
     </div>
     <!-- sr-only hides this text on screen, but screen readers read it. aria-live="polite" announces each change -->
     <p class="sr-only" aria-live="polite">{{ statusText }}</p>
+    <!-- The visible message after a wrong PIN, in the same red as the dots. aria-hidden: screen readers already
+         hear it from the text above. absolute + top-full: it hangs under the dots and takes no space, so nothing moves.
+         It is wider than the row of dots (w-max) and centered under it (left-1/2 -translate-x-1/2) -->
+    <p
+      v-if="hasError"
+      aria-hidden="true"
+      class="absolute top-full left-1/2 mt-2 w-max -translate-x-1/2 text-sm leading-5 font-normal text-[#D52B1E]"
+    >
+      {{ $t("pin.wrong") }}
+    </p>
   </div>
 </template>
 

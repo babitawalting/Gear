@@ -8,6 +8,8 @@
 //
 // Usage:
 //   this.$toast.show({ title: "Document toegevoegd", message: '"CV" staat nu in uw kluis.', to: "/vault/cv" });
+//   this.$toast.show({ title: "Plan gedeeld", message: $t("toasts.planSharedText"), messageTitle: plan.title });
+//     (with messageTitle, a long title is cut off in the message instead of making it huge)
 //   navigateTo("/vault");   // the message stays while the vault opens
 // `to` is optional: with it, tapping the message opens that page.
 import { nextTick, reactive } from "vue";
@@ -18,6 +20,9 @@ interface ToastContent {
   title: string;
   // The second line, in Dutch
   message: string;
+  // Optional: a plan or document title for the gap {title} in the message. It is cut off when it is too long
+  // (TextWithTitle), so give the message without filling it in: message: $t("toasts.planSharedText"), messageTitle: "CV"
+  messageTitle?: string;
   // Optional: the page that opens when the user taps the message
   to?: string;
 }
@@ -28,6 +33,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     isOpen: false,
     title: "",
     message: "",
+    messageTitle: "",
     to: "",
   });
 
@@ -44,6 +50,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       }
       state.title = content.title;
       state.message = content.message;
+      state.messageTitle = content.messageTitle ?? "";
       state.to = content.to ?? "";
       state.isOpen = true;
     },
