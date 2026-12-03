@@ -1,7 +1,8 @@
 <!-- app/pages/profile/messages/index.vue
      The file name is the route: this page is at /profile/messages (Nuxt file-based routing).
      The messages overview from the Figma design "Profiel berichtenoverzicht V3".
-     The messages are static example data from app/utils/profileMessages.ts. Sorting works, searching doesn't yet. -->
+     The messages are static example data from app/utils/profileMessages.ts.
+     The search field looks at the name of the sender, the company and the subject (for example "Ben" or "Scaleway"). -->
 <script lang="ts">
 // definePageMeta gives the page extra settings for the layout (Nuxt reads it before the page is shown).
 // bottomNav: show the navigation bar.
@@ -20,7 +21,7 @@ export default defineComponent({
   },
   data() {
     return {
-      // What the user typed in the search field. It does not filter the list yet
+      // What the user typed in the search field
       search: "",
       // The chosen order in the "Sorteren" menu. Normally the newest message is at the top
       sort: "newest",
@@ -31,9 +32,11 @@ export default defineComponent({
     };
   },
   computed: {
-    // The messages in the order chosen in "Sorteren". Alphabetical sorts on the subject of the message
+    // The messages that fit the search (messageMatchesSearch, app/utils/profileMessages.ts), in the order chosen in
+    // "Sorteren". Alphabetical sorts on the subject of the message
     sortedMessages(): ProfileMessage[] {
-      return sortItems(this.messages, this.sort, (message) => message.subject, (message) => message.dateIso);
+      const foundMessages = this.messages.filter((message) => messageMatchesSearch(message, this.search));
+      return sortItems(foundMessages, this.sort, (message) => message.subject, (message) => message.dateIso);
     },
   },
 });
@@ -49,7 +52,7 @@ export default defineComponent({
     </div>
 
     <!-- MovingList: when the order or the filter changes, the cards slide to their new place instead of jumping -->
-    <MovingList class="-mt-2 flex flex-col gap-3">
+    <MovingList v-if="sortedMessages.length > 0" class="-mt-2 flex flex-col gap-3">
       <li v-for="message in sortedMessages" :key="message.id">
         <ProfileMessageCard
           :to="`/profile/messages/${message.id}`"
@@ -60,5 +63,7 @@ export default defineComponent({
         />
       </li>
     </MovingList>
+    <!-- role="status" makes screen readers announce this when nothing matches the search -->
+    <p v-else role="status" class="-mt-2 text-sm font-normal text-grey">{{ $t("messages.noResults") }}</p>
   </div>
 </template>

@@ -80,12 +80,13 @@ export default defineComponent({
 
 <template>
   <div class="flex items-center" :class="isLarge ? 'gap-3' : 'gap-2'">
-    <!-- The small percentage has a fixed width of 34px (about as wide as "100%"), so the bar starts 42px after the start of the
-         text (34px + the 8px gap), as in the design. All the bars on the plan cards start at the same place, also for "0%" or "50%".
+    <!-- The small percentage is 10px (0.625rem, so it grows with "Tekstgrootte"), as in the plans overview design. Its box is 30px wide, exactly as wide as "100%" at 10px,
+         so the bar starts 38px after the start of the text (30px + the 8px gap), as in the design. All the bars on the plan cards
+         start at the same place, also for "0%" or "50%". (At 14px "100%" was 42px wide: wider than its box, so it touched the bar.)
          tabular-nums: all digits are equally wide, so the text doesn't wobble while it counts -->
     <span
       class="shrink-0 font-normal tabular-nums"
-      :class="isLarge ? 'text-xs leading-4 text-navy' : 'w-8.5 text-sm leading-4 text-grey'"
+      :class="isLarge ? 'text-xs leading-4 text-navy' : 'w-7.5 text-[0.625rem] leading-4 text-grey'"
     >{{ Math.round(shownProgress) }}%</span>
     <!-- role="progressbar" tells screen readers what this bar shows. They get the final value straight away -->
     <div
