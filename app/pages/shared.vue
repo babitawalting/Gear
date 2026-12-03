@@ -60,7 +60,9 @@ export default defineComponent({
     sharedPlans(): SharedPlanCard[] {
       const userPlans = this.plans
         .filter((plan) => plan.isShared && !plan.isArchived)
-        .map((plan) => ({ key: `plan-${plan.id}`, title: plan.title, category: plan.category, to: plan.to, progress: plan.progress }));
+        // ?from=shared: the plan page then knows it was opened from "Gedeeld", so its back button comes back here
+        // (app/utils/fromPages.ts). Without it, the back button would go to "Plannen"
+        .map((plan) => ({ key: `plan-${plan.id}`, title: plan.title, category: plan.category, to: `${plan.to}?from=shared`, progress: plan.progress }));
       const cards = [...userPlans, ...this.examplePlans];
       // Every plan only once: a card whose key is already in the list is left out
       return cards.filter((card, index) => cards.findIndex((other) => other.key === card.key) === index);

@@ -28,8 +28,13 @@ export default defineComponent({
     // The page the back button goes to. The app is built like a tree with the home screen at the root:
     // every page names the page above it with definePageMeta({ backTo: "/vault" }).
     // A page without backTo is directly under the home screen. So the button never goes to "the page you saw before",
-    // it always goes one level up, and in the end it always reaches the home screen
+    // it always goes one level up, and in the end it always reaches the home screen.
+    // One exception: a page that can be opened from two places. A plan normally sits under "Plannen", but it can also be
+    // opened from "Gedeeld". Then the link adds ?from=shared to the address, and the button goes back to "Gedeeld"
+    // (see fromPages in app/utils/fromPages.ts)
     backTarget(): string {
+      const fromPage = fromPagePath(this.$route.query.from);
+      if (fromPage !== "") return fromPage;
       const backTo = this.$route.meta.backTo;
       return typeof backTo === "string" ? backTo : "/home";
     },
