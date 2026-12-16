@@ -28,6 +28,17 @@ export default defineNuxtConfig({
   fonts: {
     families: [{ name: "Public Sans", weights: [400, 600] }],
   },
+  // The icon in the browser tab (the files are in public/). Browsers that can't show the .svg use the .ico
+  // apple-touch-icon: the icon when someone adds the site to the home screen of an iPhone or iPad
+  app: {
+    head: {
+      link: [
+        { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      ],
+    },
+  },
   css: ['~/assets/css/main.css'],
   // Also saves compressed copies (.gz and .br) of the CSS and JavaScript when building, so pages load faster.
   // The browser unpacks them to exactly the same files. Only used by "npm run build", not by "npm run dev"
