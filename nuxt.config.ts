@@ -29,6 +29,9 @@ export default defineNuxtConfig({
     families: [{ name: "Public Sans", weights: [400, 600] }],
   },
   css: ['~/assets/css/main.css'],
+  // Also saves compressed copies (.gz and .br) of the CSS and JavaScript when building, so pages load faster.
+  // The browser unpacks them to exactly the same files. Only used by "npm run build", not by "npm run dev"
+  nitro: { compressPublicAssets: true },
   vite: {
     plugins: [tailwindcss(),
     ]
